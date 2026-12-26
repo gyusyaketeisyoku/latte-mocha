@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#a9713f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<meta name="apple-mobile-web-app-title" content="ラテとモカ">
+<title>ラテとモカ</title>
+<link rel="icon" href="assets/cats/latte-face.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <svg id="room" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky-a"/><stop offset="1" class="sky-b"/></linearGradient>
+      <g id="rose">
+        <circle r="30" fill="#8e2230"/><path d="M-30 4C-34-22-8-38 10-28 34-26 36 4 22 18 6 36-24 30-30 4Z" fill="#c9525a"/>
+        <path d="M-18 2C-20-16 0-24 10-14 22-8 18 12 6 14-6 20-18 14-18 2Z" fill="#eda27a"/><path d="M-8 2C-8-8 4-10 7-3 9 5-5 11-8 2Z" fill="#b63c48"/>
+      </g>
+      <g id="leaf"><path d="M0 0C16-26 46-30 64-20 50 4 24 14 0 0Z" fill="#7f8a52"/><path d="M4-1C22-10 40-18 58-19" stroke="#d3c37c" stroke-width="3" fill="none"/></g>
+      <g id="lilac" fill="#c9b3cf"><circle r="7"/><circle cx="12" cy="6" r="7" fill="#eed3bd"/><circle cx="-11" cy="8" r="7" fill="#a68db4"/><circle cx="2" cy="15" r="7"/><circle cx="14" cy="20" r="6" fill="#a68db4"/><circle cx="-9" cy="22" r="6" fill="#eed3bd"/></g>
+      <pattern id="floral" width="230" height="200" patternUnits="userSpaceOnUse">
+        <rect width="230" height="200" fill="#a92f3b"/>
+        <use href="#leaf" transform="translate(72 62) rotate(-20)"/><use href="#leaf" transform="translate(48 74) rotate(120)"/><use href="#rose" transform="translate(60 60)"/>
+        <use href="#leaf" transform="translate(172 150) rotate(200)"/><use href="#leaf" transform="translate(178 146) rotate(-50)"/><use href="#rose" transform="translate(172 150) scale(.72) rotate(60)"/>
+        <use href="#lilac" transform="translate(172 38)"/><use href="#lilac" transform="translate(40 156) scale(.8)"/>
+      </pattern>
+      <pattern id="boards" width="400" height="60" patternUnits="userSpaceOnUse">
+        <rect width="400" height="60" fill="#a9713f"/><rect y="0" width="400" height="28" fill="#b27a46"/>
+        <path d="M0 29H400M0 59H400M130 0V29M310 30V59" stroke="#7d4e28" stroke-width="2"/>
+        <path d="M10 12H110M160 18H380M30 44H290M330 50H392" stroke="#9b6536" stroke-width="1.5" opacity=".6"/>
+      </pattern>
+    </defs>
+    <rect width="1600" height="560" fill="#e9dfcf"/>
+    <rect y="535" width="1600" height="25" fill="#fbf6ec"/>
+    <rect y="560" width="1600" height="340" fill="url(#boards)"/>
+    <g transform="translate(862 40)">
+      <rect x="-14" y="-14" width="328" height="268" fill="#8a5a33"/><rect width="300" height="240" fill="url(#sky)"/>
+      <circle id="sun" cx="225" cy="60" r="26"/><g id="stars" fill="#fff"><circle cx="50" cy="45" r="2.5"/><circle cx="110" cy="90" r="2"/><circle cx="170" cy="35" r="2"/><circle cx="260" cy="130" r="2.5"/><circle cx="80" cy="150" r="2"/></g>
+      <path d="M150 0V240M0 120H300" stroke="#8a5a33" stroke-width="10"/>
+      <g id="i-bird" display="none"><path d="M75 120V186M40 206 75 184 110 206" stroke="#6b4426" stroke-width="3" fill="none"/><path d="M34 206H116L108 218H42Z" fill="#b98352" stroke="#6b4426" stroke-width="2.5"/><path d="M50 206q8-7 16 0t16 0 16 0" fill="#e8c56a"/>
+        <g id="bird" display="none"><path d="M58 196Q56 176 74 174 82 162 94 168 103 174 98 186 92 204 72 204 62 203 58 196Z" fill="#8a6a4a"/><path d="M72 203Q90 203 97 186 88 182 80 190Z" fill="#f4ead8"/><path d="M80 171Q88 163 96 170L92 175Z" fill="#7a3f22"/><path d="M100 176l9 3-9 3Z" fill="#46291c"/><circle cx="93" cy="176" r="2.4" fill="#1d120b"/><path d="M60 194 40 200 60 201Z" fill="#6b4a30"/><path d="M64 188q12-6 20 2-8 9-20 6Z" fill="#6b4a30"/></g></g>
+      <g id="i-curtain" display="none"><path d="M-34-22H26Q10 90 30 170 24 220 34 250H-34Z" fill="#2f3f78"/><path d="M334-22H274Q290 90 270 170 276 220 266 250H334Z" fill="#2f3f78"/><path d="M-14-20Q-20 120-12 250M10-20Q0 120 12 250M314-20Q320 120 312 250M290-20Q300 120 288 250" stroke="#22305e" stroke-width="4" fill="none"/><path d="M-22 40l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M8 95l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M-20 150l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M14 205l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M-14 235l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M322 40l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M290 95l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M320 150l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M286 205l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M312 235l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M-46-26H346" stroke="#6b4426" stroke-width="9" stroke-linecap="round"/></g>
+      <rect x="-30" y="252" width="360" height="16" fill="#9c6a3e"/>
+      <g id="i-trophy" display="none" transform="translate(236 176)"><path d="M10 4H50V26Q50 50 30 50T10 26Z" fill="#e8bd45" stroke="#8a6a20" stroke-width="3"/><path d="M10 10H-2Q-4 32 14 34M50 10H62Q64 32 46 34" fill="none" stroke="#e8bd45" stroke-width="6"/><path d="M12 4 14-10 24-1H36L46-10 48 4Z" fill="#e8bd45" stroke="#8a6a20" stroke-width="3" stroke-linejoin="round"/><path d="M26 50h8v10h-8Z" fill="#c99a2c"/><path d="M12 60H48V76H12Z" fill="#6b4426"/><circle cx="30" cy="27" r="5" fill="#fff3c4"/><circle cx="22" cy="18" r="3" fill="#fff3c4"/><circle cx="30" cy="15" r="3" fill="#fff3c4"/><circle cx="38" cy="18" r="3" fill="#fff3c4"/></g>
+    </g>
+    <!-- 赤い花柄のソファ -->
+    <g transform="translate(190 270)">
+      <rect x="20" y="330" width="26" height="36" fill="#5a3720"/><rect x="594" y="330" width="26" height="36" fill="#5a3720"/>
+      <path d="M20 60Q20 0 90 0H550Q620 0 620 60V250H20Z" fill="url(#floral)"/>
+      <path d="M50 200H590V340H50Z" fill="url(#floral)"/><path d="M50 200H590V214H50Z" fill="#000" opacity=".18"/><path d="M320 206V290M50 290H590" stroke="#6d1822" stroke-width="3" opacity=".6"/>
+      <path d="M-20 150Q-20 115 25 115T70 150V340H-20Z" fill="url(#floral)" stroke="#6d1822" stroke-opacity=".4" stroke-width="3"/><path d="M570 150Q570 115 615 115T660 150V340H570Z" fill="url(#floral)" stroke="#6d1822" stroke-opacity=".4" stroke-width="3"/>
+    </g>
+    <ellipse cx="800" cy="745" rx="620" ry="120" fill="#6f7a84"/><ellipse cx="800" cy="745" rx="585" ry="106" fill="none" stroke="#a8b0b5" stroke-width="5"/>
+    <g id="i-rug" display="none"><ellipse cx="800" cy="745" rx="620" ry="120" fill="#e3a9b2"/><ellipse cx="800" cy="745" rx="585" ry="106" fill="#efc6cb" stroke="#fffaf0" stroke-width="5"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#d9808f" transform="translate(420 720) scale(2.2 1.21) rotate(0)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#d9808f" transform="translate(420 720) scale(2.2 1.21) rotate(72)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#d9808f" transform="translate(420 720) scale(2.2 1.21) rotate(144)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#d9808f" transform="translate(420 720) scale(2.2 1.21) rotate(216)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#d9808f" transform="translate(420 720) scale(2.2 1.21) rotate(288)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#fff3f3" transform="translate(640 800) scale(1.8 0.99) rotate(0)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#fff3f3" transform="translate(640 800) scale(1.8 0.99) rotate(72)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#fff3f3" transform="translate(640 800) scale(1.8 0.99) rotate(144)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#fff3f3" transform="translate(640 800) scale(1.8 0.99) rotate(216)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#fff3f3" transform="translate(640 800) scale(1.8 0.99) rotate(288)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#d9808f" transform="translate(980 690) scale(2 1.10) rotate(0)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#d9808f" transform="translate(980 690) scale(2 1.10) rotate(72)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#d9808f" transform="translate(980 690) scale(2 1.10) rotate(144)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#d9808f" transform="translate(980 690) scale(2 1.10) rotate(216)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#d9808f" transform="translate(980 690) scale(2 1.10) rotate(288)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#fff3f3" transform="translate(1180 770) scale(2.3 1.26) rotate(0)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#fff3f3" transform="translate(1180 770) scale(2.3 1.26) rotate(72)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#fff3f3" transform="translate(1180 770) scale(2.3 1.26) rotate(144)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#fff3f3" transform="translate(1180 770) scale(2.3 1.26) rotate(216)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#fff3f3" transform="translate(1180 770) scale(2.3 1.26) rotate(288)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#d9808f" transform="translate(800 840) scale(1.7 0.94) rotate(0)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#d9808f" transform="translate(800 840) scale(1.7 0.94) rotate(72)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#d9808f" transform="translate(800 840) scale(1.7 0.94) rotate(144)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#d9808f" transform="translate(800 840) scale(1.7 0.94) rotate(216)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#d9808f" transform="translate(800 840) scale(1.7 0.94) rotate(288)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#fff3f3" transform="translate(330 770) scale(1.5 0.83) rotate(0)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#fff3f3" transform="translate(330 770) scale(1.5 0.83) rotate(72)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#fff3f3" transform="translate(330 770) scale(1.5 0.83) rotate(144)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#fff3f3" transform="translate(330 770) scale(1.5 0.83) rotate(216)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#fff3f3" transform="translate(330 770) scale(1.5 0.83) rotate(288)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#d9808f" transform="translate(760 670) scale(1.5 0.83) rotate(0)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#d9808f" transform="translate(760 670) scale(1.5 0.83) rotate(72)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#d9808f" transform="translate(760 670) scale(1.5 0.83) rotate(144)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#d9808f" transform="translate(760 670) scale(1.5 0.83) rotate(216)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#d9808f" transform="translate(760 670) scale(1.5 0.83) rotate(288)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#fff3f3" transform="translate(1290 715) scale(1.5 0.83) rotate(0)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#fff3f3" transform="translate(1290 715) scale(1.5 0.83) rotate(72)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#fff3f3" transform="translate(1290 715) scale(1.5 0.83) rotate(144)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#fff3f3" transform="translate(1290 715) scale(1.5 0.83) rotate(216)"/><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#fff3f3" transform="translate(1290 715) scale(1.5 0.83) rotate(288)"/></g>
+    <rect id="dark" width="1600" height="900" fill="#141a3c"/>
+  </svg>
+  <div id="actors"></div>
+  <div id="fx"></div>
+</div>
+
+<header id="hud"></header>
+<div id="today"><div id="clock"><b></b><i><span></span></i><button type="button" id="pace"></button></div><div id="mission" role="status" hidden><strong></strong><p></p><div class="gauge"><i></i><u></u><s></s></div></div></div>
+<div id="toast" role="status"></div>
+<nav id="tools" aria-label="お世話の道具"></nav>
+<div id="corner">
+  <button id="btn-quiz" type="button">クイズ<span class="dot" aria-label="今日のクイズがあります"></span></button>
+  <button id="btn-diary" type="button">絵日記</button>
+  <button id="btn-album" type="button">アルバム <span id="album-count"></span></button>
+  <button id="btn-sound" type="button" aria-pressed="false">音 オフ</button>
+</div>
+<div id="cursor" aria-hidden="true"></div>
+
+<dialog id="album">
+  <div class="album-head"><h2>アルバム</h2><button type="button" data-close>とじる</button></div>
+  <div id="photos"></div>
+  <button type="button" id="btn-reset">はじめからやりなおす</button>
+</dialog>
+<dialog id="diary">
+  <div class="page">
+    <div class="date"></div>
+    <div class="picture"></div>
+    <div class="lines"></div>
+    <div class="voices"></div>
+    <svg class="hanamaru" viewBox="0 0 120 120" role="img" aria-label="はなまる"><path d="M60 60c6-6 14 4 6 11-12 9-28-3-24-18 6-20 36-20 45 0 9 24-16 46-41 39-30-9-36-46-13-65"/><path d="M33 27c-4-20 22-24 26-8 6-16 32-10 28 8 18-4 26 20 10 28 16 8 8 34-10 30 2 20-26 24-32 8-8 16-32 8-28-10-18 0-24-24-8-30-14-10-4-32 14-26Z"/></svg>
+  </div>
+  <div class="turn"><button type="button" id="day-prev">まえの日</button><button type="button" id="day-next" class="main"></button><button type="button" id="day-later">あとの日</button></div>
+</dialog>
+<dialog id="quiz">
+  <div class="album-head"><h2>ねこクイズ</h2><span id="quiz-rank"></span><button type="button" data-close>とじる</button></div>
+  <div id="quiz-play">
+    <p id="quiz-no"></p>
+    <canvas id="quiz-pic" width="300" height="300" hidden></canvas>
+    <p id="quiz-q" tabindex="-1"></p>
+    <div id="quiz-a"></div>
+    <div id="quiz-why" role="status"><b></b><p></p></div>
+    <button type="button" id="quiz-next" class="main">つぎへ</button>
+  </div>
+  <div id="quiz-home"><p id="quiz-msg"></p><div id="items"></div></div>
+</dialog>
+<dialog id="photo"><img alt=""><p></p><button type="button" data-close>とじる</button></dialog>
+
+<script src="js/assets.js"></script>
+<script src="js/cats.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/day.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/rig.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
