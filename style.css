@@ -142,6 +142,27 @@ dialog button.main:hover { background: #8d2530; }
 #pace { pointer-events: auto; flex: none; width: 74px; margin: -3px -8px -3px 0; padding: 3px 0; border: 2px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 700; }
 #pace:hover { background: #f3e6cd; }
 
+/* ---- おはなしの鈴 ---- */
+#i-bell { cursor: pointer; } #dark { pointer-events: none; } /* 夜の幕ごしに鈴を押せるように */
+#talk { width: min(620px, 94vw); max-height: 92dvh; }
+#talk[open] { display: flex; flex-direction: column; gap: 10px; height: min(720px, 92dvh); overflow: hidden; } #talk .album-head { margin: 0; }
+#talk [hidden] { display: none; }
+#talk-list { flex: 1 1 0; min-height: 60px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; padding: 12px; border-radius: 12px; background: #f3e6cd; }
+#talk-list > * { flex: none; } #talk-list .voice { align-items: flex-start; } #talk-list .voice img { width: 46px; height: 46px; }
+#talk .say { max-width: min(80%, 430px); padding: 9px 14px; border: 2px solid var(--line); border-radius: 14px; background: #fff; font-size: 16px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+#talk .me { display: flex; justify-content: flex-end; } #talk .me .say { background: #f7dcd3; border-color: var(--red); }
+#talk .think .say { animation: warn .8s infinite alternate; }
+#talk .help { margin: 0; padding: 10px 14px; border: 2px solid #4b80a8; border-radius: 12px; background: #fff; font-size: 15px; line-height: 1.6; } #talk .help a { color: #2c5f87; font-weight: 700; }
+#talk-form small { display: block; margin-top: 6px; font-size: 11px; color: #7a6250; } #talk.typing small { display: none; }
+#talk-note { margin: 0; font-size: 14px; font-weight: 700; color: var(--red); } #talk-note:empty { display: none; }
+#talk-to { display: flex; gap: 6px; margin-bottom: 8px; } #talk-to button { padding: 6px 12px; font-size: 13px; } #talk-to [aria-pressed=true] { background: #f7dcd3; border-color: var(--red); }
+#talk #talk-clear { margin-left: auto; border-color: transparent; font-weight: 400; } #talk button:disabled { opacity: .45; cursor: default; }
+.talk-row { display: flex; gap: 8px; align-items: stretch; } #talk-pass label { display: block; margin-bottom: 8px; font-size: 14px; }
+.talk-row input, .talk-row textarea { flex: 1; min-width: 0; padding: 9px 12px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; line-height: 1.5; resize: none; } /* 16px 未満だと iPhone が拡大する */
+#talk .talk-row .main { flex: none; padding: 10px 18px; }
+#talk.typing { position: fixed; top: calc(var(--top) + 4px); bottom: auto; margin-top: 0; height: calc(var(--high) - 8px); max-height: none; padding: 8px 10px; gap: 6px; } #talk.typing h2 { font-size: 15px; } #talk.typing .album-head button { padding: 3px 12px; }
+@media (min-width: 1361px) and (max-width: 1660px) { #corner:has(#btn-talk:not([hidden])) { flex-wrap: wrap; justify-content: flex-end; max-width: calc(50vw - 370px); } } /* 道具に重ならないよう2段にする */
+
 /* ---- スマホ ---- */
 @media (max-width: 700px) and (orientation: portrait) { /* 縦: 上から 猫の様子・時計・部屋・道具 */
   body { display: flex; flex-direction: column; height: 100dvh; gap: 6px; background: #f3e6cd; padding: calc(6px + env(safe-area-inset-top)) 0 calc(8px + env(safe-area-inset-bottom)); }
@@ -157,7 +178,7 @@ dialog button.main:hover { background: #8d2530; }
   #stage { flex: 1 1 0; margin: 0; max-height: 112vw; }
   #tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 5px; border-radius: 14px; }
   #tools button { width: auto; padding: 4px 0 5px; font-size: 11.5px; } #tools button svg { width: 32px; height: 32px; } #tools .left { right: 12%; }
-  #corner { flex-direction: row; gap: 6px; } #corner button { flex: 1; padding: 11px 0; font-size: 12.5px; white-space: nowrap; }
+  #corner { flex-direction: row; gap: 6px; } #corner button { flex: 1; padding: 11px 0; font-size: 12.5px; white-space: nowrap; } #corner:has(#btn-talk:not([hidden])) button { font-size: 11.5px; }
   #toast { top: auto; bottom: calc(258px + env(safe-area-inset-bottom)); }
 }
 @media (max-height: 500px) and (orientation: landscape) { /* 横 */
@@ -178,7 +199,7 @@ dialog button.main:hover { background: #8d2530; }
   dialog { padding: 14px; border-radius: 14px; max-height: 92dvh; overscroll-behavior: contain; } h2 { font-size: 19px; }
 }
 @media (max-width: 700px) {
-  dialog, #diary, #quiz, #album { max-width: none; width: calc(100vw - 16px); }
+  dialog, #diary, #quiz, #album, #talk { max-width: none; width: calc(100vw - 16px); }
   #photos { grid-template-columns: repeat(2, 1fr); } #items { grid-template-columns: repeat(2, 1fr); gap: 8px; } #items .mark { height: 48px; }
   #quiz-rank { font-size: 12px; margin-right: 8px; } #quiz #quiz-q { font-size: 18px; } #quiz-a button { font-size: 15px; }
   #diary .picture { height: auto; aspect-ratio: 1.55; } .lines { font-size: 15px; } .voices { gap: 8px; } .voice { gap: 7px; font-size: 12px; } .voice img { width: 42px; height: 42px; } .voice .full { font-size: 15px; letter-spacing: 0; }

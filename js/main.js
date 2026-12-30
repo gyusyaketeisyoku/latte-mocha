@@ -23,14 +23,14 @@
   // ---- 保存 ----
   let saveOk = true;
   function read() { try { return localStorage.getItem(KEY); } catch (e) { saveOk = false; return null; } }
-  function save() { if (saveOk) try { localStorage.setItem(KEY, JSON.stringify(Object.assign(JSON.parse(Sim.serialize(state, Date.now())), Day.pack(state), Quiz.pack(state)))); } catch (e) { saveOk = false; } }
+  function save() { if (saveOk) try { localStorage.setItem(KEY, JSON.stringify(Object.assign(JSON.parse(Sim.serialize(state, Date.now())), Day.pack(state), Quiz.pack(state), Talk.pack(state)))); } catch (e) { saveOk = false; } }
   function load(text) {
     let d = null;
     try { d = JSON.parse(text); } catch (e) { /* 壊れていたら最初から */ }
-    return Quiz.attach(Day.attach(Sim.restore(text, Date.now()), d && d.day, d && d.diary), d && d.quiz);
+    return Talk.attach(Quiz.attach(Day.attach(Sim.restore(text, Date.now()), d && d.day, d && d.diary), d && d.quiz), d && d.talk);
   }
   const saved = read();
-  let state = saved ? load(saved) : Quiz.attach(Day.attach(Sim.create(Date.now())));
+  let state = saved ? load(saved) : Talk.attach(Quiz.attach(Day.attach(Sim.create(Date.now()))));
 
   // ---- 部品 ----
   const CARTON_BACK = '<svg viewBox="0 0 200 100" preserveAspectRatio="none" width="100%" height="100%"><path d="M14 10H186V60H14Z" fill="#7d5630"/></svg>';
@@ -145,7 +145,7 @@
     if (audio && soundOn && audio.state !== 'running') audio.resume(); // 電話などで止まった音を戻す
     Object.assign(mouse, spot(e), { in: true, last: performance.now() });
     const w = toWorld(mouse.x, mouse.y);
-    if (shelf.contains(e.target)) return;
+    if (shelf.contains(e.target) || (e.target.closest('#i-bell') && !hit())) return;
     if (tool === 'food' && !Sim.putFood(state, w.x, w.y, TRAITS, 'dry')) toast(state.meal ? 'いまは朝ごはんの最中です' : 'まだごはんが残っています');
     if (tool === 'can' && !Sim.putFood(state, w.x, w.y, TRAITS, 'can')) toast(state.cans <= 0 ? '缶詰がなくなりました。また明日' : state.meal ? 'いまは朝ごはんの最中です' : 'まだごはんが残っています');
     if (tool === 'treat') {
@@ -323,8 +323,8 @@
   $('#btn-album').onclick = () => { drawAlbum(); $('#album').showModal(); };
   document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
   $('#btn-reset').onclick = () => {
-    if (!confirm('なつき度とアルバム、絵日記を消して、はじめからやりなおしますか？')) return;
-    state = Quiz.attach(Day.attach(Sim.create(Date.now()))); dropShots(0); best = null; save(); drawAlbum(); $('#album').close();
+    if (!confirm('なつき度とアルバム、絵日記、2匹との会話を消して、はじめからやりなおしますか？')) return;
+    state = Talk.attach(Quiz.attach(Day.attach(Sim.create(Date.now())))); dropShots(0); best = null; save(); drawAlbum(); $('#album').close();
   };
 
   // ---- 絵日記の写真(事件が起きた瞬間の画面を写す) ----
@@ -448,7 +448,7 @@
   // ---- ねこクイズ ----
   const MARK = { mouse: MOUSE, cushion: CUSHION, rug: '<svg viewBox="0 0 100 60"><ellipse cx="50" cy="30" rx="46" ry="22" fill="#e3a9b2"/><ellipse cx="50" cy="30" rx="38" ry="16" fill="#efc6cb" stroke="#fffaf0" stroke-width="3"/><circle cx="36" cy="28" r="5" fill="#d9808f"/><circle cx="62" cy="33" r="5" fill="#fff3f3"/></svg>' };
   const cut = (id, box) => `<svg viewBox="${box}">${$('#i-' + id).innerHTML.replace(/ id="bird" display="none"/, '')}</svg>`;
-  MARK.bird = cut('bird', '20 118 110 106'); MARK.curtain = cut('curtain', '-60 -40 420 300'); MARK.trophy = cut('trophy', '-10 -16 80 96');
+  MARK.bird = cut('bird', '20 118 110 106'); MARK.curtain = cut('curtain', '-60 -40 420 300'); MARK.trophy = cut('trophy', '-10 -16 80 96'); MARK.bell = cut('bell', '-6 -6 74 84');
   const CHEER = { yes: [['latte', 'すごい！ ぼくの こと、よく しってる！'], ['latte', 'せいかい！ なでて いいよ！'], ['mocha', 'やるじゃない。ごはん ふえる？'], ['mocha', 'せいかい。チュール かくほ。']],
     no: [['latte', 'だいじょうぶ。つぎ がんばろ！'], ['mocha', 'ふぅん… もっと べんきょうして。']] };
   let asked = null; // 答えたあとの結果。つぎへ進むと消える
@@ -487,19 +487,19 @@
     const r = Quiz.answer(state, i); if (!r) return;
     const c = CHEER[r.ok ? 'yes' : 'no'];
     asked = Object.assign(r, { pick: i, voice: c[Math.floor(rng() * c.length)] });
-    if (r.got) fresh = r.got;
+    if (r.got) fresh.push(r.got);
     if (r.ok) chime(784, 1047); else tone('sine', [[0, 330], [0.2, 260]], 0.35, 0.15);
     save(); drawQuiz();
   }
-  let fresh = null;
+  let fresh = []; // いま手に入れたばかりのアイテム
   function drawItems() {
     const t = state.quiz.today, n = Quiz.nextItem(state), got = Quiz.owned(state);
     $('#quiz-msg').textContent = `今日は${Quiz.PER_DAY}問中 ${t.right}問せいかい！ ` + (t.right ? `あしたの朝、チュール+${t.right}${t.right === Quiz.PER_DAY ? 'と缶詰+1' : ''}が届きます。` : 'また明日ちょうせんしよう。') +
-      (fresh ? `「${fresh.name}」を手に入れました！` : n ? `あと${n.need - state.quiz.total}問せいかいで「${n.name}」。` : 'アイテムはぜんぶそろいました！');
+      (fresh.length ? `「${fresh.map(i => i.name).join('」と「')}」を手に入れました！` : n ? `あと${n.need - state.quiz.total}問せいかいで「${n.name}」。` : 'アイテムはぜんぶそろいました！');
     const box = $('#items'); box.textContent = '';
     for (const it of Quiz.ITEMS) {
       const have = got.includes(it), on = state.items.includes(it.id), b = el('button', have ? (on ? 'on' : '') : 'lock', box);
-      b.type = 'button'; b.disabled = !have; if (fresh === it) b.classList.add('new');
+      b.type = 'button'; b.disabled = !have; if (fresh.includes(it)) b.classList.add('new');
       if (have) b.setAttribute('aria-pressed', on);
       el('div', 'mark', b).innerHTML = MARK[it.id];
       el('b', '', b).textContent = have ? it.name : '？？？';
@@ -508,9 +508,94 @@
       b.onclick = () => { Quiz.toggle(state, it.id); save(); drawItems(); };
     }
   }
-  $('#btn-quiz').onclick = () => { asked = fresh = null; Quiz.start(state, rng); save(); $('#quiz').showModal(); drawQuiz(); };
+  $('#btn-quiz').onclick = () => { asked = null; fresh = []; Quiz.start(state, rng); save(); $('#quiz').showModal(); drawQuiz(); };
   $('#quiz-next').onclick = () => { asked = null; drawQuiz(); };
   addEventListener('keydown', e => { const b = $('#quiz-a').children[+e.key - 1]; if (b && $('#quiz').open && !asked && !$('#quiz-play').hidden) b.click(); });
+
+  // ---- おはなしの鈴: 出している間だけ、2匹とLLMで話せる ----
+  const PASS = 'latte-mocha-pass', talkBox = $('#talk'), talkText = $('#talk-text');
+  const talkServer = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : Talk.SERVER; // 手元では wrangler dev につなぐ
+  const HELLO = [{ who: 'latte', text: 'おはなし できるの？ やったー！ きょうの こと、きかせて！' }, { who: 'mocha', text: 'いそがなくて いいよ。のんびり はなそう。' }];
+  const TROUBLE = { 401: 'あいことばが ちがうみたい。もう一度入れてください', 429: '今日はもう、話しつかれちゃった。また明日 話そうね', 503: '2匹とも、いま ぼんやりしています。すこし待って、もう一度「話す」を押してください', net: '声が届きませんでした。電波をたしかめて、もう一度「話す」を押してください', other: 'うまく聞きとれませんでした。もう一度「話す」を押してください' };
+  let pass = '', waiting = null; // waiting = 返事を待っている、こちらの発言
+  try { pass = localStorage.getItem(PASS) || ''; } catch (e) { /* 保存できない環境 */ }
+  function setPass(v) { pass = v; try { if (v) localStorage.setItem(PASS, v); else localStorage.removeItem(PASS); } catch (e) { /* 今回だけ覚えておく */ } }
+  async function callTalk(body) {
+    const r = await fetch(talkServer + '/talk', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ pass }, body)), signal: AbortSignal.timeout(60e3) });
+    if (!r.ok) throw Object.assign(new Error('talk'), { status: r.status });
+    return r.json();
+  }
+  function drawTalk() {
+    const t = state.talk, box = $('#talk-list'), needPass = !pass; box.textContent = '';
+    const add = (who, text, cls) => {
+      const row = el('div', (who === 'you' ? 'me' : 'voice') + (cls ? ' ' + cls : ''), box);
+      if (who !== 'you') { const i = el('img', '', row); i.src = src(who + '-face'); i.alt = CATS[who].name; }
+      el('div', 'say', row).textContent = text;
+    };
+    for (const x of t.turns.length || waiting ? t.turns : HELLO) add(x.who, x.text);
+    if (waiting) { add('you', waiting); for (const id of t.to === 'both' ? Sim.IDS : [t.to]) add(id, '…', 'think'); }
+    if (waiting ? Talk.hard(waiting) : t.turns.slice(-7).some(x => x.who === 'you' && Talk.hard(x.text))) {
+      const p = el('p', 'help', box), a = el('a', '');
+      a.href = 'tel:' + Talk.HELP.tel; a.textContent = `${Talk.HELP.name} ${Talk.HELP.tel}`;
+      p.append('ひとりで抱えなくて大丈夫です。身近な人か、', a, '(無料・24時間)に話してみてください。今あぶないと感じるときは、119へ。');
+    }
+    box.scrollTop = box.scrollHeight;
+    $('#talk-pass').hidden = !needPass; $('#talk-form').hidden = needPass;
+    document.querySelectorAll('#talk-to [data-to]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.to === t.to); b.disabled = !!waiting; });
+    $('#talk-clear').disabled = !!waiting || !(t.turns.length || t.memo);
+    $('#talk-send').disabled = talkText.readOnly = !!waiting;
+  }
+  const talkNote = text => { $('#talk-note').textContent = text; };
+  function openTalk() {
+    if (!state.items.includes('bell') || document.querySelector('dialog[open]')) return;
+    talkNote(talkServer ? '' : '2匹と話すためのサーバーが、まだ用意されていません');
+    chime(1047, 1319); talkBox.showModal(); drawTalk(); fitTalk();
+  }
+  async function sendTalk() {
+    const text = Talk.cut(talkText.value, Talk.TEXT), talk = state.talk;
+    if (!text || waiting || !talkServer) return;
+    waiting = text; talkText.value = ''; talkNote(''); drawTalk();
+    try {
+      const items = Quiz.ITEMS.filter(i => state.items.includes(i.id)).map(i => i.name);
+      const r = await callTalk({ to: talk.to, memo: talk.memo, turns: [...talk.turns, { who: 'you', text }].slice(-Talk.SEND), facts: Talk.facts(state, Day.phase(state.day.t), DOING, items) });
+      Talk.keep(talk, text, r.replies); save();
+      if (soundOn && r.replies[0]) meow(r.replies[0].who);
+      foldTalk(talk);
+    } catch (e) {
+      talkText.value = text; // 打った文は消さない
+      if (e.status === 401) setPass('');
+      talkNote(TROUBLE[e.status] || (e.status ? TROUBLE.other : TROUBLE.net));
+    }
+    waiting = null; drawTalk();
+    if (!pass) $('#talk-key').focus(); else if (!matchMedia('(pointer: coarse)').matches) talkText.focus();
+  }
+  /** 長くなった会話を、裏でおぼえ書きにまとめる。失敗しても会話は残り、次の返事のあとにまた試す。 */
+  let folding = false;
+  async function foldTalk(talk) {
+    const turns = Talk.old(talk); if (!turns || folding) return;
+    folding = true;
+    try { const r = await callTalk({ fold: true, memo: talk.memo, turns }); if (Talk.fold(talk, turns, r.memo)) save(); } catch (e) { /* また今度 */ }
+    folding = false;
+  }
+  /** スマホのキーボードが出ている間は、見えている範囲に収める(iPhoneでは画面の高さが変わらないため)。 */
+  function fitTalk() {
+    const v = window.visualViewport; if (!v || !talkBox.open) return;
+    const typing = innerHeight - v.height > 120 && v.scale < 1.05;
+    talkBox.classList.toggle('typing', typing);
+    talkBox.style.setProperty('--top', v.offsetTop + 'px'); talkBox.style.setProperty('--high', v.height + 'px');
+    if (typing) $('#talk-list').scrollTop = $('#talk-list').scrollHeight;
+  }
+  if (window.visualViewport) for (const k of ['resize', 'scroll']) window.visualViewport.addEventListener(k, fitTalk);
+  $('#btn-talk').onclick = openTalk;
+  $('#i-bell').addEventListener('click', () => { if (tool !== 'vac' && !hit()) openTalk(); });
+  $('#talk-form').onsubmit = e => { e.preventDefault(); sendTalk(); };
+  $('#talk-pass').onsubmit = e => { e.preventDefault(); const v = $('#talk-key').value.trim(); if (!v) return; setPass(v); $('#talk-key').value = ''; talkNote(''); drawTalk(); talkText.focus(); };
+  talkText.addEventListener('keydown', e => { // 変換を決めるEnterでは送らない。スマホのEnterは改行
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229 || matchMedia('(pointer: coarse)').matches) return;
+    e.preventDefault(); sendTalk();
+  });
+  document.querySelectorAll('#talk-to [data-to]').forEach(b => { b.onclick = () => { state.talk.to = b.dataset.to; save(); drawTalk(); }; });
+  $('#talk-clear').onclick = () => { if (confirm('2匹との会話を消しますか？ 話したことを、2匹は忘れてしまいます。')) { Talk.attach(state, { to: state.talk.to }); save(); talkNote(''); drawTalk(); } };
 
   // ---- 一日の時計と、いま起きている事件 ----
   $('#pace').title = '時間の進む速さ(事件の間は1倍に戻ります)';
@@ -617,7 +702,8 @@
   /** クイズで手に入れたアイテムを部屋に置く。 */
   let toyX = null, toyY = 0;
   function furnish(dt) {
-    for (const id of ['rug', 'curtain', 'trophy', 'bird']) show($('#i-' + id), state.items.includes(id));
+    $('#btn-talk').hidden = !state.items.includes('bell');
+    for (const id of ['rug', 'curtain', 'trophy', 'bird', 'bell']) show($('#i-' + id), state.items.includes(id));
     show($('#bird'), state.bird > 0);
     if (state.bird > 0) $('#bird').setAttribute('transform', Math.sin(state.bird * 5) > 0.55 ? 'rotate(24 70 204)' : ''); // ついばむ
     const c = state.items.includes('cushion'), m = state.items.includes('mouse');

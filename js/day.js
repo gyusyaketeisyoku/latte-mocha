@@ -210,7 +210,7 @@
     say.mocha.push(one(['ごはんは あるだけ たべるのが れいぎ。', 'うごかないのも しごと。', 'きょうの ゆかは ちょうど よかった。']));
     // その日の出来事に合ったひとことを優先する
     const word = l => (l.length > 1 ? one(l.slice(0, -1)) : l[0]);
-    const qz = find('quiz')[0], item = [...find('item'), ...find('quiz')].map(e => e.item).filter(Boolean)[0];
+    const qz = find('quiz')[0], item = [...find('item'), ...find('quiz')].map(e => e.item).filter(Boolean).join('」と「');
     if (item) lines.splice(3, 0, `ねこクイズに答えて、「${item}」をもらった。`);
     else if (qz && qz.right === 3) lines.push('ねこクイズは3問とも正解。2匹のことが、またすこしわかった。');
     return { lines: lines.slice(0, 4), says: { latte: word(say.latte), mocha: word(say.mocha) } };

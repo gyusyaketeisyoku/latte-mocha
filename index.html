@@ -46,6 +46,7 @@
         <g id="bird" display="none"><path d="M58 196Q56 176 74 174 82 162 94 168 103 174 98 186 92 204 72 204 62 203 58 196Z" fill="#8a6a4a"/><path d="M72 203Q90 203 97 186 88 182 80 190Z" fill="#f4ead8"/><path d="M80 171Q88 163 96 170L92 175Z" fill="#7a3f22"/><path d="M100 176l9 3-9 3Z" fill="#46291c"/><circle cx="93" cy="176" r="2.4" fill="#1d120b"/><path d="M60 194 40 200 60 201Z" fill="#6b4a30"/><path d="M64 188q12-6 20 2-8 9-20 6Z" fill="#6b4a30"/></g></g>
       <g id="i-curtain" display="none"><path d="M-34-22H26Q10 90 30 170 24 220 34 250H-34Z" fill="#2f3f78"/><path d="M334-22H274Q290 90 270 170 276 220 266 250H334Z" fill="#2f3f78"/><path d="M-14-20Q-20 120-12 250M10-20Q0 120 12 250M314-20Q320 120 312 250M290-20Q300 120 288 250" stroke="#22305e" stroke-width="4" fill="none"/><path d="M-22 40l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M8 95l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M-20 150l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M14 205l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M-14 235l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M322 40l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M290 95l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M320 150l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M286 205l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M312 235l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M-46-26H346" stroke="#6b4426" stroke-width="9" stroke-linecap="round"/></g>
       <rect x="-30" y="252" width="360" height="16" fill="#9c6a3e"/>
+      <g id="i-bell" display="none" transform="translate(150 178)"><title>おはなしの鈴</title><path d="M6 74V10Q6 0 16 0H46Q56 0 56 10V74" fill="none" stroke="#6b4426" stroke-width="6" stroke-linecap="round"/><path d="M31 2V16" stroke="#a92f3b" stroke-width="5"/><circle cx="31" cy="36" r="20" fill="#e8bd45" stroke="#8a6a20" stroke-width="3"/><path d="M12 36H50" stroke="#8a6a20" stroke-width="3"/><path d="M31 44V55" stroke="#46291c" stroke-width="3.5" stroke-linecap="round"/><circle cx="31" cy="44" r="4" fill="#46291c"/><path d="M20 28Q23 22 29 21" stroke="#fff3c4" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M31 14Q18 4 18 14T31 14Q44 4 44 14T31 14Z" fill="#a92f3b" stroke="#7d1f2a" stroke-width="2"/></g>
       <g id="i-trophy" display="none" transform="translate(236 176)"><path d="M10 4H50V26Q50 50 30 50T10 26Z" fill="#e8bd45" stroke="#8a6a20" stroke-width="3"/><path d="M10 10H-2Q-4 32 14 34M50 10H62Q64 32 46 34" fill="none" stroke="#e8bd45" stroke-width="6"/><path d="M12 4 14-10 24-1H36L46-10 48 4Z" fill="#e8bd45" stroke="#8a6a20" stroke-width="3" stroke-linejoin="round"/><path d="M26 50h8v10h-8Z" fill="#c99a2c"/><path d="M12 60H48V76H12Z" fill="#6b4426"/><circle cx="30" cy="27" r="5" fill="#fff3c4"/><circle cx="22" cy="18" r="3" fill="#fff3c4"/><circle cx="30" cy="15" r="3" fill="#fff3c4"/><circle cx="38" cy="18" r="3" fill="#fff3c4"/></g>
     </g>
     <!-- 赤い花柄のソファ -->
@@ -68,6 +69,7 @@
 <div id="toast" role="status"></div>
 <nav id="tools" aria-label="お世話の道具"></nav>
 <div id="corner">
+  <button id="btn-talk" type="button" hidden>おはなし</button>
   <button id="btn-quiz" type="button">クイズ<span class="dot" aria-label="今日のクイズがあります"></span></button>
   <button id="btn-diary" type="button">絵日記</button>
   <button id="btn-album" type="button">アルバム <span id="album-count"></span></button>
@@ -102,6 +104,20 @@
   </div>
   <div id="quiz-home"><p id="quiz-msg"></p><div id="items"></div></div>
 </dialog>
+<dialog id="talk">
+  <div class="album-head"><h2>おはなしの鈴</h2><button type="button" data-close>とじる</button></div>
+  <div id="talk-list" role="log" tabindex="0" aria-label="会話"></div>
+  <p id="talk-note" role="status"></p>
+  <form id="talk-pass" hidden>
+    <label for="talk-key">2匹と話すための「あいことば」を入れてください</label>
+    <div class="talk-row"><input id="talk-key" type="password" autocomplete="off" maxlength="100" required><button class="main">きめる</button></div>
+  </form>
+  <form id="talk-form">
+    <div id="talk-to" role="group" aria-label="話す相手"><button type="button" data-to="both">2匹と</button><button type="button" data-to="latte">ラテと</button><button type="button" data-to="mocha">モカと</button><button type="button" id="talk-clear">会話を消す</button></div>
+    <div class="talk-row"><textarea id="talk-text" rows="2" maxlength="300" aria-label="話すこと" placeholder="きょうは どんな日だった？"></textarea><button class="main" id="talk-send">話す</button></div>
+    <small>返事はAIが書いています。まちがうこともあります。</small>
+  </form>
+</dialog>
 <dialog id="photo"><img alt=""><p></p><button type="button" data-close>とじる</button></dialog>
 
 <script src="js/assets.js"></script>
@@ -109,6 +125,7 @@
 <script src="js/sim.js"></script>
 <script src="js/day.js"></script>
 <script src="js/quiz.js"></script>
+<script src="js/talk.js"></script>
 <script src="js/rig.js"></script>
 <script src="js/main.js"></script>
 </body>

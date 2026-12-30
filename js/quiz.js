@@ -56,6 +56,7 @@
   const BY_ID = new Map([...BANK.general, ...BANK.family].map(q => [q.id, q]));
 
   const ITEMS = [
+    { id: 'bell', need: 2, name: 'おはなしの鈴', note: '出している間、2匹と深い話ができる' },
     { id: 'mouse', need: 3, name: 'ねずみのおもちゃ', note: 'ラテがひとりで追いかける' },
     { id: 'cushion', need: 6, name: 'ふかふかクッション', note: 'モカのお気に入り。よく眠れる' },
     { id: 'rug', need: 10, name: 'さくらのラグ', note: '部屋がぱっと明るくなる' },

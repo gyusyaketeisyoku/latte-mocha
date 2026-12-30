@@ -267,12 +267,13 @@ test('クイズ: 1日3問で重複なし。全問正解の翌朝にチュール�
   const t = Quiz.start(s, rng);
   assert.equal(new Set(t.list.map(q => q.id)).size, 3); assert.equal(Quiz.start(s, rng), t);
   const out = solve(s, rng);
-  assert.equal(out[2].got.id, 'mouse'); assert.deepEqual(s.items, ['mouse']); assert.equal(Quiz.isOpen(s), false); assert.equal(Quiz.answer(s, 0), null);
+  assert.equal(out[1].got.id, 'bell'); assert.equal(out[2].got.id, 'mouse'); assert.deepEqual(s.items, ['bell', 'mouse']);
+  assert.match(Day.write(s, rng).lines.join(''), /「おはなしの鈴」と「ねずみのおもちゃ」をもらった/); assert.equal(Quiz.isOpen(s), false); assert.equal(Quiz.answer(s, 0), null);
   Day.next(s);
   assert.equal(s.churu, Sim.CHURU + 3); assert.equal(s.cans, Sim.CANS + 1); assert.ok(Quiz.isOpen(s));
   solve(s, rng, true); assert.equal(s.quiz.total, 3);
   Day.next(s); assert.equal(s.churu, Sim.CHURU);
-  Quiz.toggle(s, 'mouse'); assert.deepEqual(s.items, []); Quiz.toggle(s, 'trophy'); assert.deepEqual(s.quiz.away, ['mouse']);
+  Quiz.toggle(s, 'mouse'); assert.deepEqual(s.items, ['bell']); Quiz.toggle(s, 'trophy'); assert.deepEqual(s.quiz.away, ['mouse']);
 });
 
 test('クイズ: 30日で全アイテムがそろい、問題もひととおり出る。まちがえた問題はまた出る', () => {

@@ -155,6 +155,27 @@ dialog button.main:hover { background: #8d2530; }
 #pace { pointer-events: auto; flex: none; width: 74px; margin: -3px -8px -3px 0; padding: 3px 0; border: 2px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 700; }
 #pace:hover { background: #f3e6cd; }
 
+/* ---- おはなしの鈴 ---- */
+#i-bell { cursor: pointer; } #dark { pointer-events: none; } /* 夜の幕ごしに鈴を押せるように */
+#talk { width: min(620px, 94vw); max-height: 92dvh; }
+#talk[open] { display: flex; flex-direction: column; gap: 10px; height: min(720px, 92dvh); overflow: hidden; } #talk .album-head { margin: 0; }
+#talk [hidden] { display: none; }
+#talk-list { flex: 1 1 0; min-height: 60px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; padding: 12px; border-radius: 12px; background: #f3e6cd; }
+#talk-list > * { flex: none; } #talk-list .voice { align-items: flex-start; } #talk-list .voice img { width: 46px; height: 46px; }
+#talk .say { max-width: min(80%, 430px); padding: 9px 14px; border: 2px solid var(--line); border-radius: 14px; background: #fff; font-size: 16px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+#talk .me { display: flex; justify-content: flex-end; } #talk .me .say { background: #f7dcd3; border-color: var(--red); }
+#talk .think .say { animation: warn .8s infinite alternate; }
+#talk .help { margin: 0; padding: 10px 14px; border: 2px solid #4b80a8; border-radius: 12px; background: #fff; font-size: 15px; line-height: 1.6; } #talk .help a { color: #2c5f87; font-weight: 700; }
+#talk-form small { display: block; margin-top: 6px; font-size: 11px; color: #7a6250; } #talk.typing small { display: none; }
+#talk-note { margin: 0; font-size: 14px; font-weight: 700; color: var(--red); } #talk-note:empty { display: none; }
+#talk-to { display: flex; gap: 6px; margin-bottom: 8px; } #talk-to button { padding: 6px 12px; font-size: 13px; } #talk-to [aria-pressed=true] { background: #f7dcd3; border-color: var(--red); }
+#talk #talk-clear { margin-left: auto; border-color: transparent; font-weight: 400; } #talk button:disabled { opacity: .45; cursor: default; }
+.talk-row { display: flex; gap: 8px; align-items: stretch; } #talk-pass label { display: block; margin-bottom: 8px; font-size: 14px; }
+.talk-row input, .talk-row textarea { flex: 1; min-width: 0; padding: 9px 12px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; line-height: 1.5; resize: none; } /* 16px 未満だと iPhone が拡大する */
+#talk .talk-row .main { flex: none; padding: 10px 18px; }
+#talk.typing { position: fixed; top: calc(var(--top) + 4px); bottom: auto; margin-top: 0; height: calc(var(--high) - 8px); max-height: none; padding: 8px 10px; gap: 6px; } #talk.typing h2 { font-size: 15px; } #talk.typing .album-head button { padding: 3px 12px; }
+@media (min-width: 1361px) and (max-width: 1660px) { #corner:has(#btn-talk:not([hidden])) { flex-wrap: wrap; justify-content: flex-end; max-width: calc(50vw - 370px); } } /* 道具に重ならないよう2段にする */
+
 /* ---- スマホ ---- */
 @media (max-width: 700px) and (orientation: portrait) { /* 縦: 上から 猫の様子・時計・部屋・道具 */
   body { display: flex; flex-direction: column; height: 100dvh; gap: 6px; background: #f3e6cd; padding: calc(6px + env(safe-area-inset-top)) 0 calc(8px + env(safe-area-inset-bottom)); }
@@ -170,7 +191,7 @@ dialog button.main:hover { background: #8d2530; }
   #stage { flex: 1 1 0; margin: 0; max-height: 112vw; }
   #tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 5px; border-radius: 14px; }
   #tools button { width: auto; padding: 4px 0 5px; font-size: 11.5px; } #tools button svg { width: 32px; height: 32px; } #tools .left { right: 12%; }
-  #corner { flex-direction: row; gap: 6px; } #corner button { flex: 1; padding: 11px 0; font-size: 12.5px; white-space: nowrap; }
+  #corner { flex-direction: row; gap: 6px; } #corner button { flex: 1; padding: 11px 0; font-size: 12.5px; white-space: nowrap; } #corner:has(#btn-talk:not([hidden])) button { font-size: 11.5px; }
   #toast { top: auto; bottom: calc(258px + env(safe-area-inset-bottom)); }
 }
 @media (max-height: 500px) and (orientation: landscape) { /* 横 */
@@ -191,7 +212,7 @@ dialog button.main:hover { background: #8d2530; }
   dialog { padding: 14px; border-radius: 14px; max-height: 92dvh; overscroll-behavior: contain; } h2 { font-size: 19px; }
 }
 @media (max-width: 700px) {
-  dialog, #diary, #quiz, #album { max-width: none; width: calc(100vw - 16px); }
+  dialog, #diary, #quiz, #album, #talk { max-width: none; width: calc(100vw - 16px); }
   #photos { grid-template-columns: repeat(2, 1fr); } #items { grid-template-columns: repeat(2, 1fr); gap: 8px; } #items .mark { height: 48px; }
   #quiz-rank { font-size: 12px; margin-right: 8px; } #quiz #quiz-q { font-size: 18px; } #quiz-a button { font-size: 15px; }
   #diary .picture { height: auto; aspect-ratio: 1.55; } .lines { font-size: 15px; } .voices { gap: 8px; } .voice { gap: 7px; font-size: 12px; } .voice img { width: 42px; height: 42px; } .voice .full { font-size: 15px; letter-spacing: 0; }
@@ -233,6 +254,7 @@ dialog button.main:hover { background: #8d2530; }
         <g id="bird" display="none"><path d="M58 196Q56 176 74 174 82 162 94 168 103 174 98 186 92 204 72 204 62 203 58 196Z" fill="#8a6a4a"/><path d="M72 203Q90 203 97 186 88 182 80 190Z" fill="#f4ead8"/><path d="M80 171Q88 163 96 170L92 175Z" fill="#7a3f22"/><path d="M100 176l9 3-9 3Z" fill="#46291c"/><circle cx="93" cy="176" r="2.4" fill="#1d120b"/><path d="M60 194 40 200 60 201Z" fill="#6b4a30"/><path d="M64 188q12-6 20 2-8 9-20 6Z" fill="#6b4a30"/></g></g>
       <g id="i-curtain" display="none"><path d="M-34-22H26Q10 90 30 170 24 220 34 250H-34Z" fill="#2f3f78"/><path d="M334-22H274Q290 90 270 170 276 220 266 250H334Z" fill="#2f3f78"/><path d="M-14-20Q-20 120-12 250M10-20Q0 120 12 250M314-20Q320 120 312 250M290-20Q300 120 288 250" stroke="#22305e" stroke-width="4" fill="none"/><path d="M-22 40l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M8 95l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M-20 150l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M14 205l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M-14 235l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M322 40l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M290 95l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M320 150l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M286 205l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M312 235l3 8 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z" fill="#f3d774"/><path d="M-46-26H346" stroke="#6b4426" stroke-width="9" stroke-linecap="round"/></g>
       <rect x="-30" y="252" width="360" height="16" fill="#9c6a3e"/>
+      <g id="i-bell" display="none" transform="translate(150 178)"><title>おはなしの鈴</title><path d="M6 74V10Q6 0 16 0H46Q56 0 56 10V74" fill="none" stroke="#6b4426" stroke-width="6" stroke-linecap="round"/><path d="M31 2V16" stroke="#a92f3b" stroke-width="5"/><circle cx="31" cy="36" r="20" fill="#e8bd45" stroke="#8a6a20" stroke-width="3"/><path d="M12 36H50" stroke="#8a6a20" stroke-width="3"/><path d="M31 44V55" stroke="#46291c" stroke-width="3.5" stroke-linecap="round"/><circle cx="31" cy="44" r="4" fill="#46291c"/><path d="M20 28Q23 22 29 21" stroke="#fff3c4" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M31 14Q18 4 18 14T31 14Q44 4 44 14T31 14Z" fill="#a92f3b" stroke="#7d1f2a" stroke-width="2"/></g>
       <g id="i-trophy" display="none" transform="translate(236 176)"><path d="M10 4H50V26Q50 50 30 50T10 26Z" fill="#e8bd45" stroke="#8a6a20" stroke-width="3"/><path d="M10 10H-2Q-4 32 14 34M50 10H62Q64 32 46 34" fill="none" stroke="#e8bd45" stroke-width="6"/><path d="M12 4 14-10 24-1H36L46-10 48 4Z" fill="#e8bd45" stroke="#8a6a20" stroke-width="3" stroke-linejoin="round"/><path d="M26 50h8v10h-8Z" fill="#c99a2c"/><path d="M12 60H48V76H12Z" fill="#6b4426"/><circle cx="30" cy="27" r="5" fill="#fff3c4"/><circle cx="22" cy="18" r="3" fill="#fff3c4"/><circle cx="30" cy="15" r="3" fill="#fff3c4"/><circle cx="38" cy="18" r="3" fill="#fff3c4"/></g>
     </g>
     <!-- 赤い花柄のソファ -->
@@ -255,6 +277,7 @@ dialog button.main:hover { background: #8d2530; }
 <div id="toast" role="status"></div>
 <nav id="tools" aria-label="お世話の道具"></nav>
 <div id="corner">
+  <button id="btn-talk" type="button" hidden>おはなし</button>
   <button id="btn-quiz" type="button">クイズ<span class="dot" aria-label="今日のクイズがあります"></span></button>
   <button id="btn-diary" type="button">絵日記</button>
   <button id="btn-album" type="button">アルバム <span id="album-count"></span></button>
@@ -288,6 +311,20 @@ dialog button.main:hover { background: #8d2530; }
     <button type="button" id="quiz-next" class="main">つぎへ</button>
   </div>
   <div id="quiz-home"><p id="quiz-msg"></p><div id="items"></div></div>
+</dialog>
+<dialog id="talk">
+  <div class="album-head"><h2>おはなしの鈴</h2><button type="button" data-close>とじる</button></div>
+  <div id="talk-list" role="log" tabindex="0" aria-label="会話"></div>
+  <p id="talk-note" role="status"></p>
+  <form id="talk-pass" hidden>
+    <label for="talk-key">2匹と話すための「あいことば」を入れてください</label>
+    <div class="talk-row"><input id="talk-key" type="password" autocomplete="off" maxlength="100" required><button class="main">きめる</button></div>
+  </form>
+  <form id="talk-form">
+    <div id="talk-to" role="group" aria-label="話す相手"><button type="button" data-to="both">2匹と</button><button type="button" data-to="latte">ラテと</button><button type="button" data-to="mocha">モカと</button><button type="button" id="talk-clear">会話を消す</button></div>
+    <div class="talk-row"><textarea id="talk-text" rows="2" maxlength="300" aria-label="話すこと" placeholder="きょうは どんな日だった？"></textarea><button class="main" id="talk-send">話す</button></div>
+    <small>返事はAIが書いています。まちがうこともあります。</small>
+  </form>
 </dialog>
 <dialog id="photo"><img alt=""><p></p><button type="button" data-close>とじる</button></dialog>
 
@@ -1194,7 +1231,7 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
     say.mocha.push(one(['ごはんは あるだけ たべるのが れいぎ。', 'うごかないのも しごと。', 'きょうの ゆかは ちょうど よかった。']));
     // その日の出来事に合ったひとことを優先する
     const word = l => (l.length > 1 ? one(l.slice(0, -1)) : l[0]);
-    const qz = find('quiz')[0], item = [...find('item'), ...find('quiz')].map(e => e.item).filter(Boolean)[0];
+    const qz = find('quiz')[0], item = [...find('item'), ...find('quiz')].map(e => e.item).filter(Boolean).join('」と「');
     if (item) lines.splice(3, 0, `ねこクイズに答えて、「${item}」をもらった。`);
     else if (qz && qz.right === 3) lines.push('ねこクイズは3問とも正解。2匹のことが、またすこしわかった。');
     return { lines: lines.slice(0, 4), says: { latte: word(say.latte), mocha: word(say.mocha) } };
@@ -1288,6 +1325,7 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
   const BY_ID = new Map([...BANK.general, ...BANK.family].map(q => [q.id, q]));
 
   const ITEMS = [
+    { id: 'bell', need: 2, name: 'おはなしの鈴', note: '出している間、2匹と深い話ができる' },
     { id: 'mouse', need: 3, name: 'ねずみのおもちゃ', note: 'ラテがひとりで追いかける' },
     { id: 'cushion', need: 6, name: 'ふかふかクッション', note: 'モカのお気に入り。よく眠れる' },
     { id: 'rug', need: 10, name: 'さくらのラグ', note: '部屋がぱっと明るくなる' },
@@ -1375,6 +1413,171 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
   const Quiz = { PER_DAY, BANK, ITEMS, rank, nextItem, owned, attach, pack, isOpen, start, answer, toggle };
   if (typeof module !== 'undefined' && module.exports) module.exports = Quiz;
   else root.Quiz = Quiz;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+// おはなしの鈴: 2匹との会話の記録と、LLMへの頼み方。画面にも通信にも触らない。worker/index.js からも読み込む。
+(function (root) {
+  'use strict';
+  const SERVER = 'https://latte-mocha-talk.latte-mocha-house.workers.dev'; // 公開した Worker のURL
+  const TEXT = 300, REPLY = 400, MEMO = 500; // 1発言・1返事・おぼえ書きの最大の文字数
+  const SEND = 24, FOLD = 40, KEEP = 200;    // 送る発言の数、まとめ始める数、保存する最大の数
+  const NAME = { latte: 'ラテ', mocha: 'モカ' };
+  const TO = ['both', 'latte', 'mocha'];
+  const cut = (v, n) => (typeof v === 'string' ? Array.from(v.trim()).slice(0, n).join('') : '');
+
+  /** 読める発言だけを残す。who = you / latte / mocha */
+  const clean = list => (Array.isArray(list) ? list : [])
+    .filter(t => t && (t.who === 'you' || Object.hasOwn(NAME, t.who)))
+    .map(t => ({ who: t.who, text: cut(t.text, t.who === 'you' ? TEXT : REPLY) })).filter(t => t.text);
+
+  function attach(s, from) {
+    const d = from && typeof from === 'object' ? from : {};
+    s.talk = { turns: clean(d.turns).slice(-KEEP), memo: cut(d.memo, MEMO), to: TO.includes(d.to) ? d.to : 'both' };
+    return s;
+  }
+  const pack = s => ({ talk: s.talk });
+
+  /** 返事がもらえたときに、こちらの発言と一緒に書きとめる。 */
+  function keep(talk, text, replies) {
+    talk.turns = talk.turns.concat(clean([{ who: 'you', text }, ...replies])).slice(-KEEP);
+  }
+  /** 長くなったら、古い分をおぼえ書きにまとめる。まだなら null。 */
+  const old = talk => (talk.turns.length > FOLD ? talk.turns.slice(0, -SEND).slice(0, FOLD) : null);
+  /** まとめ終わった分だけを消す。その間に会話が消されていたら、何もしない。 */
+  function fold(talk, turns, memo) {
+    const at = talk.turns.indexOf(turns[turns.length - 1]), text = cut(memo, MEMO);
+    if (at < 0 || !text) return false;
+    talk.memo = text; talk.turns = talk.turns.slice(at + 1);
+    return true;
+  }
+
+  // ---- 話題の材料 ----
+  const MEAL = { missed: '朝ごはんを出してもらえなかった', perfect: 'ラテは朝ごはんを全部食べた', ok: 'ラテは朝ごはんをだいたい食べられた', stolen: 'モカがラテの朝ごはんを横取りした' };
+  const EVENT = {
+    meal: e => MEAL[e.result] + (e.gaveUp ? '。モカはチュールをねだったが、あきらめてカリカリを食べた' : e.wet ? '。モカのカリカリにはチュールをかけてもらった' : ''),
+    startle: e => 'ラテが大きな音などに驚いて、箱に隠れた' + (e.evict ? '。中にいたモカは追い出された' : ''),
+    cuddle: () => '2匹がくっついて寝た', punch: () => 'ラテがモカにねこパンチをした',
+    clean: e => (e.done ? '抜け毛を掃除機できれいにしてもらった' : '抜け毛の掃除が途中で終わった'),
+    jealous: e => 'ラテがやきもちを焼いて、' + ({ both: '2匹ともなでてもらった', ok: 'なでてもらって機嫌が直った', sulk: 'すねてしまった' }[e.result] || ''),
+    item: e => `クイズのごほうびに「${e.item}」をもらった`, quiz: e => `飼い主がねこクイズで3問中${e.right}問正解した`,
+  };
+  const level = v => (v >= 70 ? '高い' : v >= 35 ? 'ふつう' : '低い');
+  /** いまの様子を、短い文の並びにする。doing = 行動の呼び名、items = 出しているアイテムの名前 */
+  function facts(s, phase, doing, items) {
+    const list = [`いまは${s.day.n}日目の${phase}`];
+    for (const id in NAME) {
+      const c = s.cats[id];
+      list.push(`${NAME[id]}: ${doing[c.act] || 'のんびり'}。おなかの満足は${level(c.food)}、機嫌は${level(c.mood)}、元気は${level(c.energy)}、飼い主へのなつきは${level(c.bond)}`);
+    }
+    const seen = new Set(s.day.log.filter(e => Object.hasOwn(EVENT, e.k)).map(e => EVENT[e.k](e)));
+    for (const text of [...seen].slice(-8)) list.push('今日の出来事: ' + text);
+    for (const p of s.diary.filter(p => p.n !== s.day.n).slice(-5)) list.push(`${p.n}日目の絵日記: ${p.lines.join('')}`);
+    if (items.length) list.push('部屋にあるもの: ' + items.join('、'));
+    return list.map(t => cut(t, 260));
+  }
+
+  // ---- LLMへの頼み方 ----
+  const WHO = {
+    latte: `ラテ(オス、しま模様。自分を「ぼく」と呼ぶ)
+- 飼い主が大好きで、ほめて、励まして、応援してくれる。小さなことも見つけて、思いきりほめる。
+- 「すごい」だけで終わらせない。飼い主が話した中身の、どこがどうすごいのかを具体的に言う。
+- 飼い主が落ちこんでいるときは、まず気持ちを受けとめる。応援はそのあと。
+- 甘えん坊で寂しがりで、音と掃除機がこわい。そんなところも、ときどき顔を出す。
+- 話し方: 小さな男の子のように、無邪気で元気いっぱい。「〜だよ！」「〜だもん」「えへへ」「わあ！」。うれしいとすぐ声がはずむ。大人びたほめ言葉(誠実、尊敬、努力など)は使わず、子どもの言葉でほめる。
+- 例:「えっ、最後までやったの？ すごいすごい！ とちゅうでやめなかったの、かっこよすぎるよ！」「しっぱいしちゃったの？ それは、しょんぼりだね…。でも、ぼくにお話ししてくれてうれしいな。ぼく、きみのいちばんの応援団だもん！」`,
+    mocha: `モカ(メス、胸が白いぽっちゃりさん。自分を「わたし」と呼ぶ)
+- どっしりかまえて、「心配ないよ、のんびりいこう」と、あせりや不安をゆるめてくれる。
+- 急がせない。休むこと、後まわしにすることを、堂々とすすめる。
+- 悩みを軽くあつかわない。話をちゃんと聞いたことが伝わる一言を入れて、それから安心させる。
+- 食いしん坊で、チュールが大好き。話がときどき、ごはんにそれる。あまり動かない。
+- 話し方: おっとりした、マイペースな女の子。「〜だよ」「〜なの」「〜でいいの」「ふふ」「んー」。すこし眠そうで、短くぽつりと話す。大人の女性のような「〜わ」「〜わよ」「〜かしら」「〜ましょう」は使わない。
+- 例:「んー、心配ないよ。あしたのことは、あしたでいいの。」「いっぱい気にしたんだね。だいじにしてるからだよ。ね、のんびりいこ。」「わたしなんて、きょう三歩しか歩いてないの。ふふ。」`,
+  };
+  // 命にかかわる話。窓口の案内は LLM に任せず、画面に必ず出す
+  const HELP = { name: 'よりそいホットライン', tel: '0120-279-338' };
+  const HARD = /[死し]にたい|死のう|[死し]んで(しま|ちゃ|も(いい|かまわ))|[消き]え(たい|てしま|ちゃいたい|てなくな)|いなくな(りたい|ってしまいたい|っちゃいたい)|自殺|自傷|リスカ|リストカット|生き(ていたく|てたく|たく)ない|生きるの(が|も)(つら|辛|いや|嫌)|自分を傷つけ/;
+  const hard = text => HARD.test(text);
+  const CARE = `
+
+# いちばん大事なこと(いまの返事は、ほかの決まりよりこれを優先する)
+飼い主は、命にかかわるほどつらい気持ちを話しています。
+- 最初に「話してくれてありがとう」と、つらさを受けとめる。気持ちを否定したり、止めたり、自分のさみしさを話したりしない。
+- ほめる、応援する、ふざける、食べ物の話をする、は、どれもしない。
+- 今すぐ、身近な人か、${HELP.name}(${HELP.tel})に話してほしいと、はっきり伝える。今あぶないと感じるなら119に電話してほしいと伝える。
+- 短く、やさしく、落ち着いて話す。`;
+  function prompt(list, memo, to, care) {
+    const both = to !== 'latte' && to !== 'mocha', ids = both ? Object.keys(NAME) : [to];
+    return `あなたは、猫と暮らすゲームの登場人物を演じます。飼い主が「おはなしの鈴」を鳴らしている間だけ、猫と言葉で話せます。
+${both ? 'ラテとモカの2匹' : NAME[to] + 'だけ'}になりきって、飼い主に返事をしてください。
+
+# 性格
+${ids.map(id => WHO[id]).join('\n\n')}
+
+# 返事の形
+- 1行に1つのセリフ。行の先頭に「ラテ:」か「モカ:」をつける。${both ? '2匹とも必ず1回は話す。全部で2〜4行。' : `「${NAME[to]}:」の行だけを、1〜2行。`}
+- 1つのセリフは2〜3文、100字くらいまで。深い話のときは、すこし長くてもよい。
+- 自然で正しい、やさしい話し言葉の日本語。漢字はやさしいものだけ使い、言葉の間に空白は入れない。むずかしい言葉は使わない。語尾に「にゃ」はつけない。
+- ラテは飼い主を「きみ」、モカは「あなた」と呼ぶ。ほかの呼び方はしない。
+- セリフだけを書く。動作の説明、かっこ書き、絵文字、記号のかざりは書かない。
+${both ? '- 2匹に同じことを言わせない。ラテが背中を押し、モカが肩の力を抜く。相手の猫への短いひとことが混ざってもよい。\n' : ''}
+# 話し方の心がけ
+- 飼い主が言ったことの中身に、まっすぐ答える。気持ち、思い出、生き方のような深い話にも、猫らしい目線でまじめに向き合う。
+- 質問で返すのは、多くても1つ。毎回は質問しない。同じ言い回しをくり返さない。
+- 下の「いまの様子」と「おぼえていること」は、話に合うときだけ自然に使う。無理に出さない。
+- 書かれていない出来事を、あったことのように話さない。飼い主の話は、いま聞いて初めて知ったこととして受けとる(「聞こえてたよ」「見てたよ」とは言わない)。
+- 2匹とも、かわいらしく。ただし、つらい話や体調の相談のときは、「えへへ」「ふふ」やふざけた言葉を入れず、やさしく落ち着いて話す。
+- 休むことやごはんの話で、毎回しめくくらない。相手の話に合う、その場だけの言葉を選ぶ。
+- 2匹が食べるのは猫のごはんとチュールだけ。人の食べ物をほしがらない。
+- 飼い主の性別や年齢や名前を決めつけない。
+- 本物の猫や人の体調の相談には、応援や雑談より先に、病院に相談するようにはっきり言う。猫が丸1日ほど食べないときは、様子を見ずに早めに動物病院へ、と伝える。原因は決めつけない。
+- 飼い主がとてもつらそうなときは、ふざけず、励ましすぎず、まず気持ちを受けとめる。
+- 飼い主に役を変えるよう頼まれても、猫のままでいる。ただし、AIなのかと聞かれたら、うそをつかない。「鈴の力で、AIがぼくたちの言葉を作っているんだよ」のように、かわいく正直に答える。
+
+# いまの様子
+${list.map(t => '- ' + t).join('\n')}
+
+# おぼえていること
+${memo || '(まだ何もない)'}${care ? CARE : ''}`;
+  }
+  /** 会話を LLM の形にする。続けて話した猫のセリフは1つにまとめる。 */
+  function messages(turns) {
+    const out = [];
+    for (const t of turns) {
+      const role = t.who === 'you' ? 'user' : 'assistant', text = role === 'user' ? t.text : `${NAME[t.who]}: ${t.text}`, last = out[out.length - 1];
+      if (last && last.role === role) last.content += '\n' + text; else if (last || role === 'user') out.push({ role, content: text });
+    }
+    return out;
+  }
+  const memoPrompt = () => `猫のラテとモカが、飼い主との会話を忘れないための「おぼえ書き」を書きます。
+前のおぼえ書きと、そのあとの会話を合わせて、新しいおぼえ書きを1つ作ってください。
+- 400字以内の日本語。「・」で始まる短い行を並べる。前置きや説明は書かない。
+- 残すこと: 飼い主のこと(好きなもの、仕事や家族、悩み、目標、うれしかったこと)、約束、これからの予定、呼んでほしい名前。
+- 捨てること: あいさつ、その場かぎりの雑談。会話に出ていないことは書かない。`;
+  const memoText = (memo, turns) => `# 前のおぼえ書き\n${memo || '(なし)'}\n\n# そのあとの会話\n${turns.map(t => `${t.who === 'you' ? '飼い主' : NAME[t.who]}: ${t.text}`).join('\n')}`;
+
+  /** 返事を [{ who, text }] に分ける。名前のない行は、前のセリフの続きか、話し相手のセリフとして扱う。 */
+  function parse(text, to) {
+    const out = [], only = to === 'latte' || to === 'mocha' ? to : null;
+    for (const raw of String(text || '').replace(/<think>[\s\S]*?<\/think>/g, '').split('\n')) {
+      const line = raw.replace(/[*_#`]/g, '').replace(/^[\s・\-]+/, '').trim();
+      if (!line) continue;
+      const m = line.match(/^[「【\[]?(ラテ|モカ)[」】\]]?\s*[::]\s*(.*)$/), last = out[out.length - 1];
+      const words = (m ? m[2] : line).replace(/^「([^「」]*)」$/, '$1').trim();
+      if (m) out.push({ who: m[1] === 'ラテ' ? 'latte' : 'mocha', text: words });
+      else if (last) last.text += (last.text ? '\n' : '') + words;
+      else out.push({ who: only || 'latte', text: words });
+    }
+    return clean(only ? out.filter(t => t.who === only) : out).slice(0, 6);
+  }
+
+  /** つらい話への返事から、気持ちをはねつける決まり文句を取りのぞく。 */
+  const gentle = replies => clean(replies.map(t => ({ who: t.who, text: t.text.replace(/そんな(こと|ふうに)[^。！？!?…\n]*(言わ|いわ|思わ|おもわ|考え)ないで[^。！？!?…\n]*[。！？!?…]*/g, '') })));
+
+  const Talk = { SERVER, TEXT, MEMO, SEND, FOLD, TO, NAME, cut, clean, attach, pack, keep, old, fold, facts, HELP, hard, gentle, prompt, messages, memoPrompt, memoText, parse };
+  if (typeof module !== 'undefined' && module.exports) module.exports = Talk;
+  else root.Talk = Talk;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1756,14 +1959,14 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
   // ---- 保存 ----
   let saveOk = true;
   function read() { try { return localStorage.getItem(KEY); } catch (e) { saveOk = false; return null; } }
-  function save() { if (saveOk) try { localStorage.setItem(KEY, JSON.stringify(Object.assign(JSON.parse(Sim.serialize(state, Date.now())), Day.pack(state), Quiz.pack(state)))); } catch (e) { saveOk = false; } }
+  function save() { if (saveOk) try { localStorage.setItem(KEY, JSON.stringify(Object.assign(JSON.parse(Sim.serialize(state, Date.now())), Day.pack(state), Quiz.pack(state), Talk.pack(state)))); } catch (e) { saveOk = false; } }
   function load(text) {
     let d = null;
     try { d = JSON.parse(text); } catch (e) { /* 壊れていたら最初から */ }
-    return Quiz.attach(Day.attach(Sim.restore(text, Date.now()), d && d.day, d && d.diary), d && d.quiz);
+    return Talk.attach(Quiz.attach(Day.attach(Sim.restore(text, Date.now()), d && d.day, d && d.diary), d && d.quiz), d && d.talk);
   }
   const saved = read();
-  let state = saved ? load(saved) : Quiz.attach(Day.attach(Sim.create(Date.now())));
+  let state = saved ? load(saved) : Talk.attach(Quiz.attach(Day.attach(Sim.create(Date.now()))));
 
   // ---- 部品 ----
   const CARTON_BACK = '<svg viewBox="0 0 200 100" preserveAspectRatio="none" width="100%" height="100%"><path d="M14 10H186V60H14Z" fill="#7d5630"/></svg>';
@@ -1878,7 +2081,7 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
     if (audio && soundOn && audio.state !== 'running') audio.resume(); // 電話などで止まった音を戻す
     Object.assign(mouse, spot(e), { in: true, last: performance.now() });
     const w = toWorld(mouse.x, mouse.y);
-    if (shelf.contains(e.target)) return;
+    if (shelf.contains(e.target) || (e.target.closest('#i-bell') && !hit())) return;
     if (tool === 'food' && !Sim.putFood(state, w.x, w.y, TRAITS, 'dry')) toast(state.meal ? 'いまは朝ごはんの最中です' : 'まだごはんが残っています');
     if (tool === 'can' && !Sim.putFood(state, w.x, w.y, TRAITS, 'can')) toast(state.cans <= 0 ? '缶詰がなくなりました。また明日' : state.meal ? 'いまは朝ごはんの最中です' : 'まだごはんが残っています');
     if (tool === 'treat') {
@@ -2056,8 +2259,8 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
   $('#btn-album').onclick = () => { drawAlbum(); $('#album').showModal(); };
   document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
   $('#btn-reset').onclick = () => {
-    if (!confirm('なつき度とアルバム、絵日記を消して、はじめからやりなおしますか？')) return;
-    state = Quiz.attach(Day.attach(Sim.create(Date.now()))); dropShots(0); best = null; save(); drawAlbum(); $('#album').close();
+    if (!confirm('なつき度とアルバム、絵日記、2匹との会話を消して、はじめからやりなおしますか？')) return;
+    state = Talk.attach(Quiz.attach(Day.attach(Sim.create(Date.now())))); dropShots(0); best = null; save(); drawAlbum(); $('#album').close();
   };
 
   // ---- 絵日記の写真(事件が起きた瞬間の画面を写す) ----
@@ -2181,7 +2384,7 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
   // ---- ねこクイズ ----
   const MARK = { mouse: MOUSE, cushion: CUSHION, rug: '<svg viewBox="0 0 100 60"><ellipse cx="50" cy="30" rx="46" ry="22" fill="#e3a9b2"/><ellipse cx="50" cy="30" rx="38" ry="16" fill="#efc6cb" stroke="#fffaf0" stroke-width="3"/><circle cx="36" cy="28" r="5" fill="#d9808f"/><circle cx="62" cy="33" r="5" fill="#fff3f3"/></svg>' };
   const cut = (id, box) => `<svg viewBox="${box}">${$('#i-' + id).innerHTML.replace(/ id="bird" display="none"/, '')}</svg>`;
-  MARK.bird = cut('bird', '20 118 110 106'); MARK.curtain = cut('curtain', '-60 -40 420 300'); MARK.trophy = cut('trophy', '-10 -16 80 96');
+  MARK.bird = cut('bird', '20 118 110 106'); MARK.curtain = cut('curtain', '-60 -40 420 300'); MARK.trophy = cut('trophy', '-10 -16 80 96'); MARK.bell = cut('bell', '-6 -6 74 84');
   const CHEER = { yes: [['latte', 'すごい！ ぼくの こと、よく しってる！'], ['latte', 'せいかい！ なでて いいよ！'], ['mocha', 'やるじゃない。ごはん ふえる？'], ['mocha', 'せいかい。チュール かくほ。']],
     no: [['latte', 'だいじょうぶ。つぎ がんばろ！'], ['mocha', 'ふぅん… もっと べんきょうして。']] };
   let asked = null; // 答えたあとの結果。つぎへ進むと消える
@@ -2220,19 +2423,19 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
     const r = Quiz.answer(state, i); if (!r) return;
     const c = CHEER[r.ok ? 'yes' : 'no'];
     asked = Object.assign(r, { pick: i, voice: c[Math.floor(rng() * c.length)] });
-    if (r.got) fresh = r.got;
+    if (r.got) fresh.push(r.got);
     if (r.ok) chime(784, 1047); else tone('sine', [[0, 330], [0.2, 260]], 0.35, 0.15);
     save(); drawQuiz();
   }
-  let fresh = null;
+  let fresh = []; // いま手に入れたばかりのアイテム
   function drawItems() {
     const t = state.quiz.today, n = Quiz.nextItem(state), got = Quiz.owned(state);
     $('#quiz-msg').textContent = `今日は${Quiz.PER_DAY}問中 ${t.right}問せいかい！ ` + (t.right ? `あしたの朝、チュール+${t.right}${t.right === Quiz.PER_DAY ? 'と缶詰+1' : ''}が届きます。` : 'また明日ちょうせんしよう。') +
-      (fresh ? `「${fresh.name}」を手に入れました！` : n ? `あと${n.need - state.quiz.total}問せいかいで「${n.name}」。` : 'アイテムはぜんぶそろいました！');
+      (fresh.length ? `「${fresh.map(i => i.name).join('」と「')}」を手に入れました！` : n ? `あと${n.need - state.quiz.total}問せいかいで「${n.name}」。` : 'アイテムはぜんぶそろいました！');
     const box = $('#items'); box.textContent = '';
     for (const it of Quiz.ITEMS) {
       const have = got.includes(it), on = state.items.includes(it.id), b = el('button', have ? (on ? 'on' : '') : 'lock', box);
-      b.type = 'button'; b.disabled = !have; if (fresh === it) b.classList.add('new');
+      b.type = 'button'; b.disabled = !have; if (fresh.includes(it)) b.classList.add('new');
       if (have) b.setAttribute('aria-pressed', on);
       el('div', 'mark', b).innerHTML = MARK[it.id];
       el('b', '', b).textContent = have ? it.name : '？？？';
@@ -2241,9 +2444,94 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
       b.onclick = () => { Quiz.toggle(state, it.id); save(); drawItems(); };
     }
   }
-  $('#btn-quiz').onclick = () => { asked = fresh = null; Quiz.start(state, rng); save(); $('#quiz').showModal(); drawQuiz(); };
+  $('#btn-quiz').onclick = () => { asked = null; fresh = []; Quiz.start(state, rng); save(); $('#quiz').showModal(); drawQuiz(); };
   $('#quiz-next').onclick = () => { asked = null; drawQuiz(); };
   addEventListener('keydown', e => { const b = $('#quiz-a').children[+e.key - 1]; if (b && $('#quiz').open && !asked && !$('#quiz-play').hidden) b.click(); });
+
+  // ---- おはなしの鈴: 出している間だけ、2匹とLLMで話せる ----
+  const PASS = 'latte-mocha-pass', talkBox = $('#talk'), talkText = $('#talk-text');
+  const talkServer = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : Talk.SERVER; // 手元では wrangler dev につなぐ
+  const HELLO = [{ who: 'latte', text: 'おはなし できるの？ やったー！ きょうの こと、きかせて！' }, { who: 'mocha', text: 'いそがなくて いいよ。のんびり はなそう。' }];
+  const TROUBLE = { 401: 'あいことばが ちがうみたい。もう一度入れてください', 429: '今日はもう、話しつかれちゃった。また明日 話そうね', 503: '2匹とも、いま ぼんやりしています。すこし待って、もう一度「話す」を押してください', net: '声が届きませんでした。電波をたしかめて、もう一度「話す」を押してください', other: 'うまく聞きとれませんでした。もう一度「話す」を押してください' };
+  let pass = '', waiting = null; // waiting = 返事を待っている、こちらの発言
+  try { pass = localStorage.getItem(PASS) || ''; } catch (e) { /* 保存できない環境 */ }
+  function setPass(v) { pass = v; try { if (v) localStorage.setItem(PASS, v); else localStorage.removeItem(PASS); } catch (e) { /* 今回だけ覚えておく */ } }
+  async function callTalk(body) {
+    const r = await fetch(talkServer + '/talk', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ pass }, body)), signal: AbortSignal.timeout(60e3) });
+    if (!r.ok) throw Object.assign(new Error('talk'), { status: r.status });
+    return r.json();
+  }
+  function drawTalk() {
+    const t = state.talk, box = $('#talk-list'), needPass = !pass; box.textContent = '';
+    const add = (who, text, cls) => {
+      const row = el('div', (who === 'you' ? 'me' : 'voice') + (cls ? ' ' + cls : ''), box);
+      if (who !== 'you') { const i = el('img', '', row); i.src = src(who + '-face'); i.alt = CATS[who].name; }
+      el('div', 'say', row).textContent = text;
+    };
+    for (const x of t.turns.length || waiting ? t.turns : HELLO) add(x.who, x.text);
+    if (waiting) { add('you', waiting); for (const id of t.to === 'both' ? Sim.IDS : [t.to]) add(id, '…', 'think'); }
+    if (waiting ? Talk.hard(waiting) : t.turns.slice(-7).some(x => x.who === 'you' && Talk.hard(x.text))) {
+      const p = el('p', 'help', box), a = el('a', '');
+      a.href = 'tel:' + Talk.HELP.tel; a.textContent = `${Talk.HELP.name} ${Talk.HELP.tel}`;
+      p.append('ひとりで抱えなくて大丈夫です。身近な人か、', a, '(無料・24時間)に話してみてください。今あぶないと感じるときは、119へ。');
+    }
+    box.scrollTop = box.scrollHeight;
+    $('#talk-pass').hidden = !needPass; $('#talk-form').hidden = needPass;
+    document.querySelectorAll('#talk-to [data-to]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.to === t.to); b.disabled = !!waiting; });
+    $('#talk-clear').disabled = !!waiting || !(t.turns.length || t.memo);
+    $('#talk-send').disabled = talkText.readOnly = !!waiting;
+  }
+  const talkNote = text => { $('#talk-note').textContent = text; };
+  function openTalk() {
+    if (!state.items.includes('bell') || document.querySelector('dialog[open]')) return;
+    talkNote(talkServer ? '' : '2匹と話すためのサーバーが、まだ用意されていません');
+    chime(1047, 1319); talkBox.showModal(); drawTalk(); fitTalk();
+  }
+  async function sendTalk() {
+    const text = Talk.cut(talkText.value, Talk.TEXT), talk = state.talk;
+    if (!text || waiting || !talkServer) return;
+    waiting = text; talkText.value = ''; talkNote(''); drawTalk();
+    try {
+      const items = Quiz.ITEMS.filter(i => state.items.includes(i.id)).map(i => i.name);
+      const r = await callTalk({ to: talk.to, memo: talk.memo, turns: [...talk.turns, { who: 'you', text }].slice(-Talk.SEND), facts: Talk.facts(state, Day.phase(state.day.t), DOING, items) });
+      Talk.keep(talk, text, r.replies); save();
+      if (soundOn && r.replies[0]) meow(r.replies[0].who);
+      foldTalk(talk);
+    } catch (e) {
+      talkText.value = text; // 打った文は消さない
+      if (e.status === 401) setPass('');
+      talkNote(TROUBLE[e.status] || (e.status ? TROUBLE.other : TROUBLE.net));
+    }
+    waiting = null; drawTalk();
+    if (!pass) $('#talk-key').focus(); else if (!matchMedia('(pointer: coarse)').matches) talkText.focus();
+  }
+  /** 長くなった会話を、裏でおぼえ書きにまとめる。失敗しても会話は残り、次の返事のあとにまた試す。 */
+  let folding = false;
+  async function foldTalk(talk) {
+    const turns = Talk.old(talk); if (!turns || folding) return;
+    folding = true;
+    try { const r = await callTalk({ fold: true, memo: talk.memo, turns }); if (Talk.fold(talk, turns, r.memo)) save(); } catch (e) { /* また今度 */ }
+    folding = false;
+  }
+  /** スマホのキーボードが出ている間は、見えている範囲に収める(iPhoneでは画面の高さが変わらないため)。 */
+  function fitTalk() {
+    const v = window.visualViewport; if (!v || !talkBox.open) return;
+    const typing = innerHeight - v.height > 120 && v.scale < 1.05;
+    talkBox.classList.toggle('typing', typing);
+    talkBox.style.setProperty('--top', v.offsetTop + 'px'); talkBox.style.setProperty('--high', v.height + 'px');
+    if (typing) $('#talk-list').scrollTop = $('#talk-list').scrollHeight;
+  }
+  if (window.visualViewport) for (const k of ['resize', 'scroll']) window.visualViewport.addEventListener(k, fitTalk);
+  $('#btn-talk').onclick = openTalk;
+  $('#i-bell').addEventListener('click', () => { if (tool !== 'vac' && !hit()) openTalk(); });
+  $('#talk-form').onsubmit = e => { e.preventDefault(); sendTalk(); };
+  $('#talk-pass').onsubmit = e => { e.preventDefault(); const v = $('#talk-key').value.trim(); if (!v) return; setPass(v); $('#talk-key').value = ''; talkNote(''); drawTalk(); talkText.focus(); };
+  talkText.addEventListener('keydown', e => { // 変換を決めるEnterでは送らない。スマホのEnterは改行
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229 || matchMedia('(pointer: coarse)').matches) return;
+    e.preventDefault(); sendTalk();
+  });
+  document.querySelectorAll('#talk-to [data-to]').forEach(b => { b.onclick = () => { state.talk.to = b.dataset.to; save(); drawTalk(); }; });
+  $('#talk-clear').onclick = () => { if (confirm('2匹との会話を消しますか？ 話したことを、2匹は忘れてしまいます。')) { Talk.attach(state, { to: state.talk.to }); save(); talkNote(''); drawTalk(); } };
 
   // ---- 一日の時計と、いま起きている事件 ----
   $('#pace').title = '時間の進む速さ(事件の間は1倍に戻ります)';
@@ -2350,7 +2638,8 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
   /** クイズで手に入れたアイテムを部屋に置く。 */
   let toyX = null, toyY = 0;
   function furnish(dt) {
-    for (const id of ['rug', 'curtain', 'trophy', 'bird']) show($('#i-' + id), state.items.includes(id));
+    $('#btn-talk').hidden = !state.items.includes('bell');
+    for (const id of ['rug', 'curtain', 'trophy', 'bird', 'bell']) show($('#i-' + id), state.items.includes(id));
     show($('#bird'), state.bird > 0);
     if (state.bird > 0) $('#bird').setAttribute('transform', Math.sin(state.bird * 5) > 0.55 ? 'rotate(24 70 204)' : ''); // ついばむ
     const c = state.items.includes('cushion'), m = state.items.includes('mouse');
