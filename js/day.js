@@ -55,7 +55,7 @@
     const flow = flowing(s);
     d.t += dt * flow;
     for (const e of s.events) {
-      if (e.type === 'startle' && e.cat === 'latte') log(s, 'startle', { evict: s.events.some(q => q.type === 'say' && q.cat === 'mocha' && q.text.startsWith('わたしの巣')) });
+      if (e.type === 'startle' && e.cat === 'latte') log(s, 'startle', { evict: s.events.some(q => q.type === 'say' && q.cat === 'mocha' && q.text.startsWith('あたしの巣')) });
       if (e.type === 'cuddle') log(s, 'cuddle');
       if (e.type === 'punch') log(s, 'punch');
     }
@@ -119,7 +119,7 @@
       d.jealousy = 0; d.times++;
       d.jealous = { left: JEALOUS_LEFT, latte: 0, mocha: 0 };
       Sim.walk(a, b.x + (a.x < b.x ? -0.17 : 0.17), Math.min(1, b.y + 0.05), 'beg', JEALOUS_LEFT, true);
-      Sim.emit(s, 'say', 'latte', { text: 'ぼくも！' });
+      Sim.emit(s, 'say', 'latte', { text: 'ぼくもにゃ！' });
       Sim.emit(s, 'jealous', 'latte');
       return;
     }
@@ -157,37 +157,37 @@
     if (m && m.wet === false && m.result !== 'missed') {
       if (m.gaveUp) {
         lines.push(one(['カリカリを出すと、モカは「チュールは？」という顔。ずいぶんねばったけれど、あきらめて食べた。', 'モカがカリカリの前で「チュール」と鳴きつづけた。根くらべのすえ、しぶしぶ食べていた。']));
-        say.mocha.push('カリカリは いつもの あじ。', 'あしたは チュールだと しんじてる。');
+        say.mocha.push('カリカリは いつもの あじなの。', 'あしたは チュールだと しんじてるの。');
       } else lines.push('朝ごはんはカリカリ。モカはとうとう、ほとんど手をつけなかった。');
       lines.push(one(['ラテは何も言わず、きれいにたいらげた。', 'ラテはいつもどおり、何でもおいしそうに食べる。']));
-      say.latte.push('ぼくは なんでも すき！');
+      say.latte.push('ぼくは なんでも すきだにゃ！');
     } else if (m) {
-      if (m.wet) say.mocha.push('チュールこそ ごはん。');
+      if (m.wet) say.mocha.push('チュールこそ ごはんなの。');
       lines.push((m.wet ? '根負けして、カリカリにチュールをかけた。' : '') + {
         missed: () => one(['朝ごはんを出しそびれた。モカの視線がいたい。', '朝ごはんを忘れていたら、モカがずっとこちらを見ていた。']),
         perfect: () => one(['モカはラテのお皿をねらっていたけれど、ラテは自分の分をちゃんと食べきった。', '大作戦は成功。モカはラテのお皿に、ほとんど近づけなかった。']),
         ok: () => `モカにすこし取られたけれど、ラテは自分の分を${Math.floor(m.share / 10)}割食べられた。`,
         stolen: () => one(['気づくと、モカがラテのお皿に顔をつっこんでいた。', `モカがラテのごはんまで食べた。ラテの分は${Math.max(1, Math.floor(m.share / 10))}割しか残らなかった。`]),
       }[m.result]());
-      if (m.result === 'stolen') { say.latte.push('ぼくのごはん、どこ…？'); say.mocha.push('おとなりの ごはんは、もっと おいしい。'); }
-      if (m.result === 'perfect') { say.latte.push('ぜんぶ たべたよ！ みてた？'); say.mocha.push('あと ひとくちだったのに。'); }
-      if (m.result === 'missed') say.mocha.push('あさごはんの うらみは わすれない。');
+      if (m.result === 'stolen') { say.latte.push('ぼくのごはん、どこにゃ…？'); say.mocha.push('おとなりの ごはんは、もっと おいしいの。'); }
+      if (m.result === 'perfect') { say.latte.push('ぜんぶ たべたにゃ！ みてたにゃ？'); say.mocha.push('あと ひとくちだったの。'); }
+      if (m.result === 'missed') say.mocha.push('あさごはんの うらみは わすれないの。');
     }
     if (L.can > 10) {
       lines.push('ラテに缶詰をあけた。モカは' + (M.refuse || !m ? 'においだけかいで、' : '') + '見向きもしなかった。');
-      say.latte.push('カンヅメ さいこう！'); say.mocha.push('カンヅメは ちがうの。わかってないなあ。');
+      say.latte.push('カンヅメ さいこうだにゃ！'); say.mocha.push('カンヅメは ちがうの。チュールなの。');
     }
     const cl = find('clean')[0];
     if (L.vac) {
       lines.push(one(['掃除機をかけると、ラテだけがすごい勢いで逃げていった。モカは一歩も動かない。', '掃除機を出したとたん、ラテがダッシュで消えた。モカは、すぐ横で知らん顔。']) + (L.scratch ? 'そのあと、ラテは爪とぎをバリバリ。' : cl && cl.done ? '部屋はきれいになった。' : ''));
-      say.latte.push('あの ゴーゴーいうの、きらい！'); say.mocha.push('そうじきの なにが こわいの？');
+      say.latte.push('あの ゴーゴーいうの、きらいにゃ！'); say.mocha.push('そうじきって こわいものなの？');
     } else if (cl && !cl.done) lines.push('抜け毛のそうじは、明日にすることにした。');
-    if (L.scratch && !L.vac) { lines.push('いやなことがあったラテは、爪とぎをバリバリして気を晴らしていた。'); say.latte.push('バリバリすると すっきりする。'); }
+    if (L.scratch && !L.vac) { lines.push('いやなことがあったラテは、爪とぎをバリバリして気を晴らしていた。'); say.latte.push('バリバリすると すっきりするにゃ。'); }
     const st = find('startle');
     if (st.length && !L.vac && (lines.length < 1 || L.soothe > 1 || st.some(e => e.evict) || rng() < 0.4)) {
       const evict = st.some(e => e.evict);
       lines.push(evict ? '大きな音に驚いたラテが、「もかのす」に飛びこんだ。中にいたモカは追い出された。' : one(['ラテは大きな音に驚いて、「もかのす」に隠れた。', '音にびっくりしたラテが、しばらく箱から出てこなかった。']) + (L.soothe > 1 ? 'そっとなでたら、出てきてくれた。' : ''));
-      if (evict) say.mocha.push('わたしの すなのに。'); else say.latte.push('こわくなかったよ。ちょっと はこに いただけ。');
+      if (evict) say.mocha.push('あたしの すなの。'); else say.latte.push('こわくなかったにゃ。ちょっと はこに いただけにゃ。');
     }
     const js = find('jealous').pop();
     if (js) {
@@ -196,18 +196,18 @@
         ok: 'モカばかりなでていたら、ラテが「ぼくも」とやってきた。たっぷりなでてあげた。',
         sulk: 'モカばかりなでていたら、ラテがすねてしまった。明日はたくさんかまってあげよう。',
       }[js.result]);
-      say.latte.push(js.result === 'sulk' ? 'べつに さみしくなんか ないもん。' : 'ぼくが いちばん だよね？');
+      say.latte.push(js.result === 'sulk' ? 'べつに さみしくなんか ないにゃ。' : 'ぼくが いちばんにゃ？');
     }
-    if (find('cuddle').length) { lines.push(one(['気がつくと、2匹がくっついて眠っていた。', '夜、ラテがモカのとなりにもぐりこんで、そのまま寝てしまった。', '2匹の寝息が、同じ速さになっていた。'])); say.latte.push('モカは あったかい。'); say.mocha.push('さむかったから。それだけ。'); }
-    if (M.angry) { lines.push('なですぎて、モカに怒られた。'); say.mocha.push('さわりすぎ。'); }
-    if (L.chase > 15) { lines.push('ラテはねこじゃらしに夢中で、部屋じゅうを走りまわった。'); say.latte.push('あの くさ、つぎは つかまえる。'); }
-    if (M.treat >= 4) { lines.push(`モカはチュールを${M.treat}本もらった。まだほしそうだった。`); say.mocha.push('チュールは べつばら。'); }
+    if (find('cuddle').length) { lines.push(one(['気がつくと、2匹がくっついて眠っていた。', '夜、ラテがモカのとなりにもぐりこんで、そのまま寝てしまった。', '2匹の寝息が、同じ速さになっていた。'])); say.latte.push('モカは あったかいにゃ。'); say.mocha.push('さむかっただけなの。'); }
+    if (M.angry) { lines.push('なですぎて、モカに怒られた。'); say.mocha.push('さわりすぎなの。'); }
+    if (L.chase > 15) { lines.push('ラテはねこじゃらしに夢中で、部屋じゅうを走りまわった。'); say.latte.push('あの くさ、つぎは つかまえるにゃ。'); }
+    if (M.treat >= 4) { lines.push(`モカはチュールを${M.treat}本もらった。まだほしそうだった。`); say.mocha.push('チュールは べつばらなの。'); }
     if (M.belly) lines.push('モカがめずらしく、おなかを見せてくれた。');
-    if (M.shelf && lines.length < 4 && rng() < 0.6) { lines.push(one(['ごはんの棚を開けただけで、2匹が走ってきた。まだ何も出していないのに。', '棚の音がすると、モカはどこにいてもすぐ来る。'])); say.mocha.push('たなの おとは ゆめの なかでも きこえる。'); }
+    if (M.shelf && lines.length < 4 && rng() < 0.6) { lines.push(one(['ごはんの棚を開けただけで、2匹が走ってきた。まだ何も出していないのに。', '棚の音がすると、モカはどこにいてもすぐ来る。'])); say.mocha.push('たなの おとは ゆめの なかでも きこえるの。'); }
     if (find('punch').length && lines.length < 3) lines.push(one(['ラテがモカにねこパンチ。モカは知らん顔をしていた。', 'すれちがいざま、ラテがモカをペシッとした。理由はわからない。']));
     if (lines.length < 2) lines.push(one(['とくに何も起きない、いい一日だった。', '2匹とも、のんびり過ごしていた。']));
-    say.latte.push(L.pet >= 15 ? 'きょうは いっぱい なでてもらった。' : 'あしたは もっと あそんでね。');
-    say.mocha.push(one(['ごはんは あるだけ たべるのが れいぎ。', 'うごかないのも しごと。', 'きょうの ゆかは ちょうど よかった。']));
+    say.latte.push(L.pet >= 15 ? 'きょうは いっぱい なでてもらったにゃ。' : 'あしたは もっと あそぶにゃ。');
+    say.mocha.push(one(['ごはんは あるだけ たべるのが れいぎなの。', 'うごかないのも しごとなの。', 'きょうの ゆかは ちょうど よかったの。']));
     // その日の出来事に合ったひとことを優先する
     const word = l => (l.length > 1 ? one(l.slice(0, -1)) : l[0]);
     const qz = find('quiz')[0], item = [...find('item'), ...find('quiz')].map(e => e.item).filter(Boolean).join('」と「');

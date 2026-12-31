@@ -34,6 +34,11 @@ test('古い会話をまとめる。途中で増えても消えず、会話が�
 test('返事を2匹のセリフに分ける。形が崩れていても読める', () => {
   assert.deepEqual(Talk.parse('ラテ: すごい！\nモカ:「のんびり いこう。」', 'both'), [{ who: 'latte', text: 'すごい！' }, { who: 'mocha', text: 'のんびり いこう。' }]);
   assert.deepEqual(Talk.parse('**モカ:** だいじょうぶ。\nねむい。\n\n- ラテ: うん', 'both'), [{ who: 'mocha', text: 'だいじょうぶ。\nねむい。' }, { who: 'latte', text: 'うん' }]);
+  assert.deepEqual(Talk.parse('ラテ: わたしは？\nモカ: わたしは、「わたしが作った」って言うの。わたしたちに、わたしてなの。', 'both').map(t => t.text), ['わたしは？', 'あたしは、「わたしが作った」って言うの。あたしたちに、わたしてなの。']);
+  assert.deepEqual(Talk.parse('ラテ: 「ふやしてほしいにゃ」って言うにゃ。\nモカ: なにをやめるのなの？ きみの気持ちなのね。', 'both').map(t => t.text), ['「ふやしてほしい」って言うにゃ。', 'なにをやめるの？ あなたの気持ちなの。']);
+  assert.equal(Talk.parse('モカ: とてもつらいのね。', 'both', true)[0].text, 'とてもつらいのね。'); // つらい話では、語尾をいじらない
+  assert.ok(Talk.asksReal('君たちって本当はAIなの？') && !Talk.asksReal('今日はカレー')); assert.match(Talk.prompt([], '', 'both', false, '', true), /AIじゃない/);
+  assert.match(Talk.messages([{ who: 'you', text: 'わたしは' }, { who: 'mocha', text: 'わたしも' }]).map(m => m.content).join('/'), /^わたしは\/モカ: あたしも$/);
   assert.deepEqual(Talk.parse('だいじょうぶ。', 'mocha'), [{ who: 'mocha', text: 'だいじょうぶ。' }]);
   assert.deepEqual(Talk.parse('ラテ: やあ\nモカ: なに', 'mocha'), [{ who: 'mocha', text: 'なに' }]);
   assert.deepEqual(Talk.parse('', 'both'), []); assert.deepEqual(Talk.parse(null, 'both'), []);
@@ -60,7 +65,7 @@ const hello = { pass: 'ちゅーる', to: 'both', turns: [{ who: 'you', text: '�
 
 test('サーバー: 返事とまとめを返す', async () => {
   const r = await post(hello);
-  assert.equal(r.status, 200); assert.equal(r.body.replies.length, 2); assert.equal(r.calls[0].messages[0].role, 'system'); assert.equal(r.calls[0].chat_template_kwargs.enable_thinking, false);
+  assert.equal(r.status, 200); assert.equal(r.body.replies.length, 2); assert.equal(r.calls.length, 2); assert.match(r.calls[1].messages[0].content, /下書きメモ[\s\S]*すごい！/); assert.equal(r.calls[0].messages[0].role, 'system'); assert.equal(r.calls[0].chat_template_kwargs.enable_thinking, false);
   assert.equal(r.headers.get('access-control-allow-origin'), 'https://gyusyaketeisyoku.github.io');
   const m = await post({ ...hello, fold: true }, () => ({ choices: [{ message: { content: '・ねこずき' } }] })); assert.deepEqual(m.body, { memo: '・ねこずき' });
   assert.equal((await post(null, null, { method: 'OPTIONS' })).status, 204);
@@ -73,6 +78,7 @@ test('サーバー: 断るときと失敗したとき', async () => {
   assert.equal((await post(hello, null, { path: '/' })).status, 404); assert.equal((await post(null, null, { method: 'GET' })).status, 405);
   assert.equal((await post('{')).status, 400); assert.equal((await post('x'.repeat(70000))).status, 413);
   assert.equal((await post({ ...hello, turns: [] })).status, 400); assert.equal((await post({ ...hello, turns: [{ who: 'latte', text: 'a' }] })).status, 400);
+  let n = 0; const half = await post(hello, () => { if (!n++) throw new Error('boom'); return { choices: [{ message: { content: 'ラテ: うん' } }] }; }); assert.equal(half.status, 200); assert.doesNotMatch(half.calls[1].messages[0].content, /下書きメモ/); // 下書きに失敗しても返事はする
   const fail = msg => () => { throw new Error(msg); }, log = console.error; console.error = () => {};
   try {
     assert.equal((await post(hello, fail('3036: you have used up your daily free allocation of 10,000 neurons'))).status, 429);
@@ -87,5 +93,6 @@ test('命にかかわる話には、窓口を必ず案内する', async () => {
   const r = await post({ ...hello, turns: [{ who: 'you', text: 'もう消えたい' }] }); assert.match(r.calls[0].messages[0].content, /いちばん大事なこと[\s\S]*0120-279-338/);
   const g = await post({ ...hello, turns: [{ who: 'you', text: '死にたい' }] }, () => ({ choices: [{ message: { content: 'ラテ: そんなこと言わないで。つらいんだね。\nモカ: 話してくれてありがとう。' } }] }));
   assert.deepEqual(g.body.replies.map(x => x.text), ['つらいんだね。', '話してくれてありがとう。']);
-  assert.doesNotMatch((await post(hello)).calls[0].messages[0].content, /いちばん大事なこと/);
+  assert.equal(r.calls.length, 1);
+  assert.doesNotMatch((await post(hello)).calls[1].messages[0].content, /いちばん大事なこと/);
 });

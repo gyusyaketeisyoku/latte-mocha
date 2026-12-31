@@ -5,16 +5,19 @@ const MODEL = '@cf/google/gemma-4-26b-a4b-it';
 const BODY_MAX = 60000;
 const ORIGIN = /^(https:\/\/gyusyaketeisyoku\.github\.io|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?|null)$/; // null = ファイルを直接開いたとき
 
+const TIRED = /\b3036\b|daily free allocation/i; // 1日の無料枠を使いきったときのエラー
+const why = e => `${e && e.internalCode} ${e && e.message}`;
+
 const hash = async text => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text).normalize('NFKC').trim())));
 async function same(a, b) {
   const [x, y] = await Promise.all([hash(a), hash(b)]);
   return x.reduce((d, v, i) => d | (v ^ y[i]), 0) === 0;
 }
 
-async function ask(env, system, messages, max) {
+async function ask(env, system, messages, max, temperature = 0.7) {
   const r = await env.AI.run(MODEL, {
     messages: [{ role: 'system', content: system }, ...messages],
-    max_completion_tokens: max, temperature: 0.7, chat_template_kwargs: { enable_thinking: false },
+    max_completion_tokens: max, temperature, chat_template_kwargs: { enable_thinking: false },
   });
   const c = r && r.choices && r.choices[0];
   return (c && c.message && c.message.content) || '';
@@ -32,7 +35,9 @@ async function talk(d, env) {
   if (!turns.length || turns[turns.length - 1].who !== 'you') return [400, { error: 'bad' }];
   const facts = (Array.isArray(d.facts) ? d.facts : []).slice(0, 24).map(t => Talk.cut(t, 260)).filter(Boolean);
   const care = turns.slice(-7).some(t => t.who === 'you' && Talk.hard(t.text));
-  const said = Talk.parse(await ask(env, Talk.prompt(facts, memo, to, care), Talk.messages(turns), 700), to), replies = care ? Talk.gentle(said) : said;
+  // 先に中身だけを考えさせ、そのメモをもとに2匹の声で書かせる。メモに失敗しても、返事は書く
+  const list = Talk.messages(turns), note = care ? '' : await ask(env, Talk.thinkPrompt(facts, memo), list, 350, 0.3).catch(e => { if (TIRED.test(why(e))) throw e; return ''; });
+  const said = Talk.parse(await ask(env, Talk.prompt(facts, memo, to, care, note, Talk.asksReal(turns[turns.length - 1].text)), list, 700), to, care), replies = care ? Talk.gentle(said) : said;
   return replies.length ? [200, { replies }] : [502, { error: 'empty' }];
 }
 
@@ -47,10 +52,9 @@ async function answer(request, env) {
   if (!d || typeof d !== 'object') return [400, { error: 'bad' }];
   if (typeof d.pass !== 'string' || !(await same(d.pass, env.PASSPHRASE))) return [401, { error: 'pass' }];
   try { return await talk(d, env); } catch (e) {
-    const why = `${e && e.internalCode} ${e && e.message}`;
-    if (/\b3036\b|daily free allocation/i.test(why)) return [429, { error: 'tired' }]; // 1日の無料枠を使いきった
-    if (/\b3040\b|capacity/i.test(why)) return [503, { error: 'busy' }];
-    console.error('AI', why); // 会話の中身は書かない
+    if (TIRED.test(why(e))) return [429, { error: 'tired' }]; // 1日の無料枠を使いきった
+    if (/\b3040\b|capacity/i.test(why(e))) return [503, { error: 'busy' }];
+    console.error('AI', why(e)); // 会話の中身は書かない
     return [502, { error: 'ai' }];
   }
 }

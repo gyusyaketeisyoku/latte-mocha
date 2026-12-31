@@ -78,7 +78,7 @@ test('ラテは一緒に食べているモカを追い払い、モカはまた�
   Sim.putFood(s, 0.5, 0.5, TRAITS); s.bowl.kind = 'churu';
   let yielded = false, back = false;
   run(s, 60, rng, st => {
-    if (st.events.some(e => e.text === 'ぼくの！')) yielded = true;
+    if (st.events.some(e => e.text === 'ぼくのにゃ！')) yielded = true;
     else if (yielded && st.cats.mocha.act === 'eat') back = true;
     st.events.length = 0;
   });

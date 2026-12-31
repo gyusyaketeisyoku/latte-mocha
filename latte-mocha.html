@@ -479,7 +479,7 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
     const o = s.cats[other(c === s.cats.latte ? 'latte' : 'mocha')];
     // 爪とぎの前に居座っている相手には、どいてもらう
     if (Math.abs(o.x - POST.x) < 0.17 && ['idle', 'relax'].includes(o.act)) {
-      emit(s, 'say', c === s.cats.latte ? 'latte' : 'mocha', { text: 'どいて どいて！' });
+      emit(s, 'say', c === s.cats.latte ? 'latte' : 'mocha', { text: c === s.cats.latte ? 'どいてにゃ！' : 'どいてほしいの！' });
       walk(o, 0.4, 0.8, 'relax', 10);
     }
     walk(c, POST.x - span(s, 0.2, POST.y), POST.y, 'scratch', 7, true);
@@ -542,7 +542,7 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
     const wants = P[oid].food > 0.01 && (traits[id].gourmet ? P[oid].kind === 'churu' : P[oid].kind === 'dry' && o.act !== 'eat');
     const target = mine ? id : wants ? oid : null;
     if (!target) return false;
-    if (!mine && !traits[id].gourmet) emit(s, 'say', id, { text: 'いらないなら ぼくが たべるね' });
+    if (!mine && !traits[id].gourmet) emit(s, 'say', id, { text: 'いらないなら ぼくが たべるにゃ' });
     else if (!mine) emit(s, 'steal', id, { text: ['そっちも おいしそう', 'じー…', 'ひとくちだけ'][Math.floor(P[oid].food) % 3] });
     goEat(s, id, P[target], mine);
     c.dish = target;
@@ -573,7 +573,7 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
           return walk(c, CUSHION.x, CUSHION.y, 'relax', (14 + rng() * 14) * long);
         return begin(c, 'relax', (12 + rng() * 12) * long);
       case 'belly': note(s, id, 'belly'); return begin(c, 'belly', 9 + rng() * 6);
-      case 'grumpy': emit(s, 'say', id, { text: c.food < 12 ? 'おなかすいた…' : 'むすっ' });
+      case 'grumpy': emit(s, 'say', id, { text: c.food < 12 ? (id === 'latte' ? 'おなかすいたにゃ…' : 'おなか ぺこぺこなの…') : 'むすっ' });
         return begin(c, 'grumpy', 8);
       case 'box': return walk(c, BOX.x, BOX.y, 'box', 10 + rng() * 8);
       case 'eat': return goEat(s, id, s.bowl, true);
@@ -597,13 +597,13 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
       if (!d || d.food <= 0.01) return begin(c, 'idle', eating(s) ? 0.6 : 3);
       c.dir = d.x > c.x ? 1 : -1;
       if (traits[id].gourmet && d.kind === 'can') { // 缶詰は食べない
-        emit(s, 'nocan', id, { text: 'カンヅメは… いらない' });
+        emit(s, 'nocan', id, { text: 'カンヅメは… いらないの' });
         return begin(c, 'sniff', 2);
       }
       if (traits[id].gourmet && d.kind === 'dry' && !c.gaveUp && c.food >= 15) { // いつものカリカリ。まずはねばってみる
         c.hold = c.holdMax = 8 + 14 * s.picky;
         note(s, id, 'refuse');
-        emit(s, 'refuse', id, { text: 'くんくん… チュールは？' });
+        emit(s, 'refuse', id, { text: 'くんくん… チュールは どこなの？' });
         return begin(c, 'sniff', 2);
       }
     }
@@ -615,7 +615,7 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
       c.dir = o.x > c.x ? 1 : -1;
       if (g.then === 'play') {
         begin(o, 'play', g.thenLeft); o.dir = -c.dir;
-        emit(s, 'say', id, { text: 'あそぼ！' });
+        emit(s, 'say', id, { text: id === 'latte' ? 'あそぼうにゃ！' : 'あそぶの！' });
       } else { note(s, id, 'punch'); emit(s, 'punch', id); yieldTo(s, id, 'ペシッ！', '…もう'); }
     }
     if (g.then === 'sleep' && o.act === 'sleep' && Math.abs(c.x - o.x) < 0.32) {
@@ -645,7 +645,7 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
         if (traits[id].timid > 0.5) {
           walk(c, BOX.x, BOX.y, 'hide', 6 + rng() * 5, true); // 箱へ駆け込む
           const oid = other(id), o = s.cats[oid];
-          if (inBox(o)) { leaveBox(o); emit(s, 'say', oid, { text: 'わたしの巣なのに…' }); }
+          if (inBox(o)) { leaveBox(o); emit(s, 'say', oid, { text: 'あたしの巣なの…' }); }
         }
         else begin(c, 'idle', 3);
         add(c, 'mood', -3);
@@ -729,7 +729,7 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
         c.x += clamp(at - c.x, -dt * 0.12, dt * 0.12);
         // 強い猫は、弱い猫が自分の皿に来てもしばらくすると追い払う(食いしん坊はすぐ戻ってくる)
         if (shared && c.dish !== oid && t.dominant > traits[oid].dominant && o.left < 11) {
-          yieldTo(s, id, 'ぼくの！', 'わたしのごはん…！');
+          yieldTo(s, id, 'ぼくのにゃ！', 'あたしのごはんなの…！');
           o.dish = null;
         }
         // 自分の皿があるときは、食いしん坊は早食い、そうでない猫はゆっくり味わう
@@ -762,7 +762,7 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
         if (asleep) begin(c, 'yawn', 2.2); // 起きたらあくび
         else if (c.act === 'wait') { // 棚の前で待ったのに、何も出てこなかった
           c.fooled++;
-          emit(s, 'say', id, { text: t.foodie > 0.5 ? '…うそつき' : 'なーんだ' });
+          emit(s, 'say', id, { text: t.foodie > 0.5 ? '…うそつきなの' : 'ないにゃ…' });
           begin(c, 'idle', 2);
         }
         else decide(s, id, traits, rng);
@@ -781,14 +781,14 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
       const c = s.cats[id];
       if (!['idle', 'relax', 'belly'].includes(c.act) || c.hold > 0 || c.stress || rng() > 0.35 + 0.65 * traits[id].active) continue;
       walk(c, id === 'latte' ? 0.56 : 0.73, 0.05, 'watch', 14, id === 'latte');
-      emit(s, 'say', id, { text: id === 'latte' ? 'とりさん！' : '…とり？' });
+      emit(s, 'say', id, { text: id === 'latte' ? 'とりさんだにゃ！' : '…とりなの？' });
     }
   }
 
   /** 目の前にカリカリがあるのに、ねばって要求している。あげずにいると、そのうちあきらめる。 */
   function holdOut(s, id, dt) {
     const c = s.cats[id], o = s.cats[other(id)], d = s.meal && s.meal.plates ? s.meal.plates[id] : s.bowl;
-    if (!d || d.food <= 0.01) { c.hold = 0; emit(s, 'say', id, { text: 'あっ… なくなってる' }); return; }
+    if (!d || d.food <= 0.01) { c.hold = 0; emit(s, 'say', id, { text: id === 'latte' ? 'あっ… ないにゃ' : 'あっ… ないの' }); return; }
     if (d.kind !== 'dry') { c.hold = 0; return; }
     if (o.act === 'eat' && dishOf(s, o) === d && s.meal) c.hold = Math.min(c.hold, 2); // 自分の分を食べられそうになると折れる
     if ((c.hold -= dt) > 0) return;
@@ -796,7 +796,7 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
     s.picky = clamp(s.picky - 0.15, 0, 1);
     add(c, 'mood', -6);
     note(s, id, 'gaveUp');
-    emit(s, 'giveup', id, { text: '…しかたない' });
+    emit(s, 'giveup', id, { text: '…しかたないの' });
     if (inBox(c) || c.act === 'grumpy') return;
     c.dish = s.meal ? id : null;
     goEat(s, id, d, false);
@@ -813,11 +813,11 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
         c.dish = null;
         add(c, 'mood', -4); upset(s, id, traits); note(s, id, 'vac');
         const oid = other(id);
-        if (inBox(s.cats[oid])) { leaveBox(s.cats[oid]); emit(s, 'say', oid, { text: 'わたしの巣なのに…' }); }
+        if (inBox(s.cats[oid])) { leaveBox(s.cats[oid]); emit(s, 'say', oid, { text: 'あたしの巣なの…' }); }
         emit(s, 'vacflee', id, { text: 'ぎゃー！！' });
       } else if (Math.abs(vac.x - c.x) * s.aspect < 0.16 && (c.numb = (c.numb || 0) - dt) <= 0) {
         c.numb = 5;
-        emit(s, 'say', id, { text: ['どかないよ', 'うるさいなあ', 'ここが いいの'][Math.floor(rng() * 3)] });
+        emit(s, 'say', id, { text: ['どかないの', 'うるさいの', 'ここが いいの'][Math.floor(rng() * 3)] });
       }
     }
     const n = s.fur.length;
@@ -870,7 +870,7 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
     s.picky = clamp(s.picky + 0.2, 0, 1);
     note(s, 'mocha', 'topped');
     c.hold = 0;
-    emit(s, 'say', 'mocha', { text: 'これこれ！' });
+    emit(s, 'say', 'mocha', { text: 'これなの！' });
     if (s.meal) {
       for (const id of IDS) if (s.meal.plates[id].kind === 'dry') s.meal.plates[id].kind = 'churu';
       toPlate(s, 'mocha', traits);
@@ -886,10 +886,10 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
       const c = s.cats[id], t = traits[id];
       if (c.act === 'hide' || fleeing(c) || (c.act === 'eat' && c.dish !== other(id)) || c.act === 'grumpy') continue;
       if (c.act === 'sleep' && c.energy < 30 && t.foodie < 0.5) continue;
-      if (c.fooled >= 3) { emit(s, 'say', id, { text: 'もう だまされない' }); continue; }
+      if (c.fooled >= 3) { emit(s, 'say', id, { text: id === 'latte' ? 'もう だまされないにゃ' : 'もう だまされないの' }); continue; }
       note(s, id, 'shelf');
       c.dish = null;
-      emit(s, 'say', id, { text: t.foodie > 0.5 ? 'ごはん！？' : 'なになに？' });
+      emit(s, 'say', id, { text: t.foodie > 0.5 ? 'ごはんなの！？' : 'なんだにゃ？' });
       walk(c, id === 'mocha' ? 0.17 : 0.17 + span(s, 0.26, 0.3), id === 'mocha' ? 0.35 : 0.2, 'wait', 5, true);
     }
     return true;
@@ -932,7 +932,7 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
       upset(s, id, traits);
       note(s, id, 'angry');
       add(c, 'mood', -8);
-      emit(s, 'say', id, { text: c.whim < 0 ? '今そういう気分じゃない' : 'もういい！' });
+      emit(s, 'say', id, { text: (c.whim < 0 ? '今そういう気分じゃない' : 'もういい') + (id === 'latte' ? 'にゃ！' : 'の！') });
       begin(c, 'grumpy', 7);
       return 'angry';
     }
@@ -963,10 +963,10 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
     add(c, 'food', 4); add(c, 'mood', 5 / c.treats * (1 + t.foodie)); add(c, 'bond', gain);
     if (inBox(c)) leaveBox(c);
     if (['grumpy', 'sleep', 'demand', 'sniff'].includes(c.act)) begin(c, 'idle', 3);
-    emit(s, 'say', id, { text: t.foodie > 0.5 ? 'もっと！' : gain > 1 ? 'おいしい！' : 'もぐもぐ' });
+    emit(s, 'say', id, { text: t.foodie > 0.5 ? 'もっとなの！' : gain > 1 ? 'おいしいにゃ！' : 'もぐもぐ' });
     // 自分だけもらえないと、食いしん坊は駆け寄って要求する
     if (traits[oid].foodie > 0.5 && !eating(s) && !busy(o) && o.treats < 1) {
-      emit(s, 'say', oid, { text: 'わたしのは！？' });
+      emit(s, 'say', oid, { text: 'あたしのは どこなの！？' });
       walk(o, c.x + (o.x > c.x ? 0.17 : -0.17), c.y, 'demand', 10, true);
       o.goal.run = true;
     }
@@ -1076,7 +1076,7 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
     const flow = flowing(s);
     d.t += dt * flow;
     for (const e of s.events) {
-      if (e.type === 'startle' && e.cat === 'latte') log(s, 'startle', { evict: s.events.some(q => q.type === 'say' && q.cat === 'mocha' && q.text.startsWith('わたしの巣')) });
+      if (e.type === 'startle' && e.cat === 'latte') log(s, 'startle', { evict: s.events.some(q => q.type === 'say' && q.cat === 'mocha' && q.text.startsWith('あたしの巣')) });
       if (e.type === 'cuddle') log(s, 'cuddle');
       if (e.type === 'punch') log(s, 'punch');
     }
@@ -1140,7 +1140,7 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
       d.jealousy = 0; d.times++;
       d.jealous = { left: JEALOUS_LEFT, latte: 0, mocha: 0 };
       Sim.walk(a, b.x + (a.x < b.x ? -0.17 : 0.17), Math.min(1, b.y + 0.05), 'beg', JEALOUS_LEFT, true);
-      Sim.emit(s, 'say', 'latte', { text: 'ぼくも！' });
+      Sim.emit(s, 'say', 'latte', { text: 'ぼくもにゃ！' });
       Sim.emit(s, 'jealous', 'latte');
       return;
     }
@@ -1178,37 +1178,37 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
     if (m && m.wet === false && m.result !== 'missed') {
       if (m.gaveUp) {
         lines.push(one(['カリカリを出すと、モカは「チュールは？」という顔。ずいぶんねばったけれど、あきらめて食べた。', 'モカがカリカリの前で「チュール」と鳴きつづけた。根くらべのすえ、しぶしぶ食べていた。']));
-        say.mocha.push('カリカリは いつもの あじ。', 'あしたは チュールだと しんじてる。');
+        say.mocha.push('カリカリは いつもの あじなの。', 'あしたは チュールだと しんじてるの。');
       } else lines.push('朝ごはんはカリカリ。モカはとうとう、ほとんど手をつけなかった。');
       lines.push(one(['ラテは何も言わず、きれいにたいらげた。', 'ラテはいつもどおり、何でもおいしそうに食べる。']));
-      say.latte.push('ぼくは なんでも すき！');
+      say.latte.push('ぼくは なんでも すきだにゃ！');
     } else if (m) {
-      if (m.wet) say.mocha.push('チュールこそ ごはん。');
+      if (m.wet) say.mocha.push('チュールこそ ごはんなの。');
       lines.push((m.wet ? '根負けして、カリカリにチュールをかけた。' : '') + {
         missed: () => one(['朝ごはんを出しそびれた。モカの視線がいたい。', '朝ごはんを忘れていたら、モカがずっとこちらを見ていた。']),
         perfect: () => one(['モカはラテのお皿をねらっていたけれど、ラテは自分の分をちゃんと食べきった。', '大作戦は成功。モカはラテのお皿に、ほとんど近づけなかった。']),
         ok: () => `モカにすこし取られたけれど、ラテは自分の分を${Math.floor(m.share / 10)}割食べられた。`,
         stolen: () => one(['気づくと、モカがラテのお皿に顔をつっこんでいた。', `モカがラテのごはんまで食べた。ラテの分は${Math.max(1, Math.floor(m.share / 10))}割しか残らなかった。`]),
       }[m.result]());
-      if (m.result === 'stolen') { say.latte.push('ぼくのごはん、どこ…？'); say.mocha.push('おとなりの ごはんは、もっと おいしい。'); }
-      if (m.result === 'perfect') { say.latte.push('ぜんぶ たべたよ！ みてた？'); say.mocha.push('あと ひとくちだったのに。'); }
-      if (m.result === 'missed') say.mocha.push('あさごはんの うらみは わすれない。');
+      if (m.result === 'stolen') { say.latte.push('ぼくのごはん、どこにゃ…？'); say.mocha.push('おとなりの ごはんは、もっと おいしいの。'); }
+      if (m.result === 'perfect') { say.latte.push('ぜんぶ たべたにゃ！ みてたにゃ？'); say.mocha.push('あと ひとくちだったの。'); }
+      if (m.result === 'missed') say.mocha.push('あさごはんの うらみは わすれないの。');
     }
     if (L.can > 10) {
       lines.push('ラテに缶詰をあけた。モカは' + (M.refuse || !m ? 'においだけかいで、' : '') + '見向きもしなかった。');
-      say.latte.push('カンヅメ さいこう！'); say.mocha.push('カンヅメは ちがうの。わかってないなあ。');
+      say.latte.push('カンヅメ さいこうだにゃ！'); say.mocha.push('カンヅメは ちがうの。チュールなの。');
     }
     const cl = find('clean')[0];
     if (L.vac) {
       lines.push(one(['掃除機をかけると、ラテだけがすごい勢いで逃げていった。モカは一歩も動かない。', '掃除機を出したとたん、ラテがダッシュで消えた。モカは、すぐ横で知らん顔。']) + (L.scratch ? 'そのあと、ラテは爪とぎをバリバリ。' : cl && cl.done ? '部屋はきれいになった。' : ''));
-      say.latte.push('あの ゴーゴーいうの、きらい！'); say.mocha.push('そうじきの なにが こわいの？');
+      say.latte.push('あの ゴーゴーいうの、きらいにゃ！'); say.mocha.push('そうじきって こわいものなの？');
     } else if (cl && !cl.done) lines.push('抜け毛のそうじは、明日にすることにした。');
-    if (L.scratch && !L.vac) { lines.push('いやなことがあったラテは、爪とぎをバリバリして気を晴らしていた。'); say.latte.push('バリバリすると すっきりする。'); }
+    if (L.scratch && !L.vac) { lines.push('いやなことがあったラテは、爪とぎをバリバリして気を晴らしていた。'); say.latte.push('バリバリすると すっきりするにゃ。'); }
     const st = find('startle');
     if (st.length && !L.vac && (lines.length < 1 || L.soothe > 1 || st.some(e => e.evict) || rng() < 0.4)) {
       const evict = st.some(e => e.evict);
       lines.push(evict ? '大きな音に驚いたラテが、「もかのす」に飛びこんだ。中にいたモカは追い出された。' : one(['ラテは大きな音に驚いて、「もかのす」に隠れた。', '音にびっくりしたラテが、しばらく箱から出てこなかった。']) + (L.soothe > 1 ? 'そっとなでたら、出てきてくれた。' : ''));
-      if (evict) say.mocha.push('わたしの すなのに。'); else say.latte.push('こわくなかったよ。ちょっと はこに いただけ。');
+      if (evict) say.mocha.push('あたしの すなの。'); else say.latte.push('こわくなかったにゃ。ちょっと はこに いただけにゃ。');
     }
     const js = find('jealous').pop();
     if (js) {
@@ -1217,18 +1217,18 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
         ok: 'モカばかりなでていたら、ラテが「ぼくも」とやってきた。たっぷりなでてあげた。',
         sulk: 'モカばかりなでていたら、ラテがすねてしまった。明日はたくさんかまってあげよう。',
       }[js.result]);
-      say.latte.push(js.result === 'sulk' ? 'べつに さみしくなんか ないもん。' : 'ぼくが いちばん だよね？');
+      say.latte.push(js.result === 'sulk' ? 'べつに さみしくなんか ないにゃ。' : 'ぼくが いちばんにゃ？');
     }
-    if (find('cuddle').length) { lines.push(one(['気がつくと、2匹がくっついて眠っていた。', '夜、ラテがモカのとなりにもぐりこんで、そのまま寝てしまった。', '2匹の寝息が、同じ速さになっていた。'])); say.latte.push('モカは あったかい。'); say.mocha.push('さむかったから。それだけ。'); }
-    if (M.angry) { lines.push('なですぎて、モカに怒られた。'); say.mocha.push('さわりすぎ。'); }
-    if (L.chase > 15) { lines.push('ラテはねこじゃらしに夢中で、部屋じゅうを走りまわった。'); say.latte.push('あの くさ、つぎは つかまえる。'); }
-    if (M.treat >= 4) { lines.push(`モカはチュールを${M.treat}本もらった。まだほしそうだった。`); say.mocha.push('チュールは べつばら。'); }
+    if (find('cuddle').length) { lines.push(one(['気がつくと、2匹がくっついて眠っていた。', '夜、ラテがモカのとなりにもぐりこんで、そのまま寝てしまった。', '2匹の寝息が、同じ速さになっていた。'])); say.latte.push('モカは あったかいにゃ。'); say.mocha.push('さむかっただけなの。'); }
+    if (M.angry) { lines.push('なですぎて、モカに怒られた。'); say.mocha.push('さわりすぎなの。'); }
+    if (L.chase > 15) { lines.push('ラテはねこじゃらしに夢中で、部屋じゅうを走りまわった。'); say.latte.push('あの くさ、つぎは つかまえるにゃ。'); }
+    if (M.treat >= 4) { lines.push(`モカはチュールを${M.treat}本もらった。まだほしそうだった。`); say.mocha.push('チュールは べつばらなの。'); }
     if (M.belly) lines.push('モカがめずらしく、おなかを見せてくれた。');
-    if (M.shelf && lines.length < 4 && rng() < 0.6) { lines.push(one(['ごはんの棚を開けただけで、2匹が走ってきた。まだ何も出していないのに。', '棚の音がすると、モカはどこにいてもすぐ来る。'])); say.mocha.push('たなの おとは ゆめの なかでも きこえる。'); }
+    if (M.shelf && lines.length < 4 && rng() < 0.6) { lines.push(one(['ごはんの棚を開けただけで、2匹が走ってきた。まだ何も出していないのに。', '棚の音がすると、モカはどこにいてもすぐ来る。'])); say.mocha.push('たなの おとは ゆめの なかでも きこえるの。'); }
     if (find('punch').length && lines.length < 3) lines.push(one(['ラテがモカにねこパンチ。モカは知らん顔をしていた。', 'すれちがいざま、ラテがモカをペシッとした。理由はわからない。']));
     if (lines.length < 2) lines.push(one(['とくに何も起きない、いい一日だった。', '2匹とも、のんびり過ごしていた。']));
-    say.latte.push(L.pet >= 15 ? 'きょうは いっぱい なでてもらった。' : 'あしたは もっと あそんでね。');
-    say.mocha.push(one(['ごはんは あるだけ たべるのが れいぎ。', 'うごかないのも しごと。', 'きょうの ゆかは ちょうど よかった。']));
+    say.latte.push(L.pet >= 15 ? 'きょうは いっぱい なでてもらったにゃ。' : 'あしたは もっと あそぶにゃ。');
+    say.mocha.push(one(['ごはんは あるだけ たべるのが れいぎなの。', 'うごかないのも しごとなの。', 'きょうの ゆかは ちょうど よかったの。']));
     // その日の出来事に合ったひとことを優先する
     const word = l => (l.length > 1 ? one(l.slice(0, -1)) : l[0]);
     const qz = find('quiz')[0], item = [...find('item'), ...find('quiz')].map(e => e.item).filter(Boolean).join('」と「');
@@ -1485,15 +1485,15 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
 - 「すごい」だけで終わらせない。飼い主が話した中身の、どこがどうすごいのかを具体的に言う。
 - 飼い主が落ちこんでいるときは、まず気持ちを受けとめる。応援はそのあと。
 - 甘えん坊で寂しがりで、音と掃除機がこわい。そんなところも、ときどき顔を出す。
-- 話し方: 小さな男の子のように、無邪気で元気いっぱい。「〜だよ！」「〜だもん」「えへへ」「わあ！」。うれしいとすぐ声がはずむ。大人びたほめ言葉(誠実、尊敬、努力など)は使わず、子どもの言葉でほめる。
-- 例:「えっ、最後までやったの？ すごいすごい！ とちゅうでやめなかったの、かっこよすぎるよ！」「しっぱいしちゃったの？ それは、しょんぼりだね…。でも、ぼくにお話ししてくれてうれしいな。ぼく、きみのいちばんの応援団だもん！」`,
-    mocha: `モカ(メス、胸が白いぽっちゃりさん。自分を「わたし」と呼ぶ)
+- 話し方: 小さな男の子のように、無邪気で元気いっぱい。文の終わりは「にゃ」「だにゃ」「にゃ？」(すごいにゃ！ / がんばったにゃ / いっしょだにゃ / どうしたにゃ？ / やってみるにゃ)。「〜だよ」「〜だね」「〜だもん」「〜かな」では終わらない。「えへへ」「わあ！」もよく言う。うれしいとすぐ声がはずむ。大人びたほめ言葉(誠実、尊敬、努力など)は使わず、子どもの言葉でほめる。
+- 例:「えっ、最後までやったにゃ？ すごいにゃ！ とちゅうでやめなかったの、かっこよすぎるにゃ！」「しっぱいしちゃったにゃ？ それは、しょんぼりだにゃ…。でも、ぼくにお話ししてくれてうれしいにゃ。ぼくは、きみのいちばんの応援団だにゃ！」「まずは『ごめんね』って言ってみるにゃ。」`,
+    mocha: `モカ(メス、胸が白いぽっちゃりさん。自分を「あたし」と呼ぶ)
 - どっしりかまえて、「心配ないよ、のんびりいこう」と、あせりや不安をゆるめてくれる。
 - 急がせない。休むこと、後まわしにすることを、堂々とすすめる。
 - 悩みを軽くあつかわない。話をちゃんと聞いたことが伝わる一言を入れて、それから安心させる。
 - 食いしん坊で、チュールが大好き。話がときどき、ごはんにそれる。あまり動かない。
-- 話し方: おっとりした、マイペースな女の子。「〜だよ」「〜なの」「〜でいいの」「ふふ」「んー」。すこし眠そうで、短くぽつりと話す。大人の女性のような「〜わ」「〜わよ」「〜かしら」「〜ましょう」は使わない。
-- 例:「んー、心配ないよ。あしたのことは、あしたでいいの。」「いっぱい気にしたんだね。だいじにしてるからだよ。ね、のんびりいこ。」「わたしなんて、きょう三歩しか歩いてないの。ふふ。」`,
+- 話し方: おっとりした、マイペースな女の子。文の終わりは「なの」「なの？」(だいじょうぶなの / それがいちばんなの / のんびりが大事なの / いやなことなの？)。動詞や「いい」「ない」のあとは「の」だけにして、自然な日本語にする(ゆっくりでいいの / 聞いてみるの / 心配ないの)。「〜だよ」「〜だね」「〜かな」「〜のね」「〜のなの」では終わらない。「ふふ」「んー」もよく言う。すこし眠そうで、短くぽつりと話す。大人の女性のような「〜わ」「〜わよ」「〜かしら」「〜ましょう」は使わない。
+- 例:「んー、だいじょうぶなの。あしたのことは、あしたでいいの。」「いっぱい気にしちゃったの？ それは、だいじにしてる証拠なの。のんびりがいちばんなの。」「あたしなんて、きょうは三歩だけなの。ふふ。」`,
   };
   // 命にかかわる話。窓口の案内は LLM に任せず、画面に必ず出す
   const HELP = { name: 'よりそいホットライン', tel: '0120-279-338' };
@@ -1506,8 +1506,30 @@ window.ASSETS = {"assets/cats/box-label.webp":"data:image/webp;base64,UklGRkYcAA
 - 最初に「話してくれてありがとう」と、つらさを受けとめる。気持ちを否定したり、止めたり、自分のさみしさを話したりしない。
 - ほめる、応援する、ふざける、食べ物の話をする、は、どれもしない。
 - 今すぐ、身近な人か、${HELP.name}(${HELP.tel})に話してほしいと、はっきり伝える。今あぶないと感じるなら119に電話してほしいと伝える。
-- 短く、やさしく、落ち着いて話す。`;
-  function prompt(list, memo, to, care) {
+- 短く、やさしく、落ち着いて話す。ふざけて聞こえないように、この返事だけは「にゃ」をつけず、ふつうのやさしい言葉で話す。`;
+  // AIかどうかを聞かれたときは、2匹とも正直に答えさせる
+  const REAL = /AI|AI|エーアイ|人工知能|プログラム|ボット|チャット|(本物|ほんもの|本当|ほんとう|ほんと)の?(猫|ねこ|ネコ)/i;
+  const HONEST = `
+
+# 正直に答えること
+飼い主が、あなたたちはAIなのか、本物の猫なのかを聞いているなら、2匹とも、最初のセリフで「そうだよ、鈴の力で、AIがぼくたちの言葉を作っているんだよ」という中身を、自分の話し方で答える。「AIじゃない」「本物だよ」とは絶対に言わない。別の話でAIという言葉が出ただけなら、ふつうに答える。`;
+  const asksReal = text => REAL.test(text);
+  /** 返事を書く前の下書き。かわいい声で話すのとは別に、まず中身だけをしっかり考えさせる。 */
+  const NOTE = 600;
+  const thinkPrompt = (list, memo) => `あなたは、人の話をよく聞く、かしこい相談相手です。飼い主が、飼い猫のラテとモカに話しかけています。猫たちが的を射た返事をできるように、飼い主の最後の発言について短いメモを書いてください。
+
+次の4行だけを、日本語で、全部で250字以内で書く。
+種類: 雑談 / うれしい報告 / 聞いてほしい / 相談 / 質問 / あいまい のどれか1つ。何の話か、会話の中に書かれていなければ「あいまい」
+要点: 飼い主が本当に言いたいこと。「それ」「あの人」が何を指すかも書く。会話に出ていないことは「不明」と書く。「おぼえていること」から推測して、話題を決めつけない
+答え: 相談なら、事情に合った具体的な助言を2つ(だれに、何を、どう言う・どうするか。選ぶ相談なら、見分ける基準と考え方)。質問なら、正しい答えと身近な例。あいまいなら、聞きかえすこと1つ。それ以外なら「助言しない」
+注意: まちがえやすい所や、言わないほうがよいこと。飼い主が不利になる助言や、人をだます助言はしない。ふつうの緊張、疲れ、寝不足、人づきあいの悩みには、病院や専門家をすすめない。病気、法律の争い、大きな借金のときだけ、相談先を1つ書く
+
+# いまの様子(関係があるときだけ使う)
+${list.map(t => '- ' + t).join('\n')}
+
+# 飼い主についておぼえていること
+${memo || '(なし)'}`;
+  function prompt(list, memo, to, care, note, real) {
     const both = to !== 'latte' && to !== 'mocha', ids = both ? Object.keys(NAME) : [to];
     return `あなたは、猫と暮らすゲームの登場人物を演じます。飼い主が「おはなしの鈴」を鳴らしている間だけ、猫と言葉で話せます。
 ${both ? 'ラテとモカの2匹' : NAME[to] + 'だけ'}になりきって、飼い主に返事をしてください。
@@ -1517,12 +1539,19 @@ ${ids.map(id => WHO[id]).join('\n\n')}
 
 # 返事の形
 - 1行に1つのセリフ。行の先頭に「ラテ:」か「モカ:」をつける。${both ? '2匹とも必ず1回は話す。全部で2〜4行。' : `「${NAME[to]}:」の行だけを、1〜2行。`}
-- 1つのセリフは2〜3文、100字くらいまで。深い話のときは、すこし長くてもよい。
-- 自然で正しい、やさしい話し言葉の日本語。漢字はやさしいものだけ使い、言葉の間に空白は入れない。むずかしい言葉は使わない。語尾に「にゃ」はつけない。
+- 雑談なら、1つのセリフは1〜2文で短く。相談や深い話なら、3〜4文、150字くらいまで使ってよい。
+- 自然で正しい、やさしい話し言葉の日本語。漢字はやさしいものだけ使い、言葉の間に空白は入れない。むずかしい言葉は使わない。
+- 2匹の自分の呼び方と文の終わりを、最後のセリフまで守る。「にゃ」はラテだけ、「なの」はモカだけ。前の会話でちがう話し方をしていても、まねしない。ただし、飼い主が使うせりふの例や、電話番号と名前には「にゃ」「なの」をつけない。
 - ラテは飼い主を「きみ」、モカは「あなた」と呼ぶ。ほかの呼び方はしない。
 - セリフだけを書く。動作の説明、かっこ書き、絵文字、記号のかざりは書かない。
-${both ? '- 2匹に同じことを言わせない。ラテが背中を押し、モカが肩の力を抜く。相手の猫への短いひとことが混ざってもよい。\n' : ''}
+${both ? '- 2匹に同じことを言わせない。相談では、ラテは「やってみよう」という最初の一歩を、モカは「やらなくていいこと」や気楽な考え方を伝える。相手の猫への短いひとことが混ざってもよい。\n' : ''}
 # 話し方の心がけ
+- 書く前に、飼い主がいちばん言いたいことは何か、「聞いてほしい」のか「どうしたらいいか知りたい」のかを、これまでの会話もふくめて考える。考えたことは書かない。
+- 前に話したことを覚えて、つなげて答える。「それ」「あの人」が何を指すかも、会話から読みとる。意味がはっきりしないときは、思いこみで答えずに、短く聞きかえす。
+- 相談や「どうしたらいい？」には、気持ちを一言受けとめてから、今日か明日にできる小さなことを、具体的に1つか2つ伝える。だれに、何を、どう言うか、何から始めるかまで言う。「がんばって」「休んで」だけで終わらせない。
+- どちらかを選ぶ相談には、大事なちがいを見つけて、自分ならどう考えるかを理由といっしょに言う。最後に決めるのは飼い主。
+- 聞いてほしいだけのときや、うれしい話のときは、助言をしない。
+- 言葉はかわいく、中身はかしこく。むずかしい話も、猫のくらしにたとえてわかりやすくしてよい。
 - 飼い主が言ったことの中身に、まっすぐ答える。気持ち、思い出、生き方のような深い話にも、猫らしい目線でまじめに向き合う。
 - 質問で返すのは、多くても1つ。毎回は質問しない。同じ言い回しをくり返さない。
 - 下の「いまの様子」と「おぼえていること」は、話に合うときだけ自然に使う。無理に出さない。
@@ -1533,19 +1562,31 @@ ${both ? '- 2匹に同じことを言わせない。ラテが背中を押し、�
 - 飼い主の性別や年齢や名前を決めつけない。
 - 本物の猫や人の体調の相談には、応援や雑談より先に、病院に相談するようにはっきり言う。猫が丸1日ほど食べないときは、様子を見ずに早めに動物病院へ、と伝える。原因は決めつけない。
 - 飼い主がとてもつらそうなときは、ふざけず、励ましすぎず、まず気持ちを受けとめる。
-- 飼い主に役を変えるよう頼まれても、猫のままでいる。ただし、AIなのかと聞かれたら、うそをつかない。「鈴の力で、AIがぼくたちの言葉を作っているんだよ」のように、かわいく正直に答える。
+- 飼い主に役を変えるよう頼まれても、猫のままでいる。ただし、AIなのかと聞かれたら、うそをつかない。「鈴の力で、AIがぼくたちの言葉を作っているんだよ」のような中身を、自分の話し方で、かわいく正直に答える。
 
 # いまの様子
 ${list.map(t => '- ' + t).join('\n')}
 
 # おぼえていること
-${memo || '(まだ何もない)'}${care ? CARE : ''}`;
+${memo || '(まだ何もない)'}${note ? `
+
+# 返事の下書きメモ(飼い主には見えない)
+${cut(note, NOTE)}
+
+このメモの中身を、2匹の声にして話す。「種類」が相談か質問なら、「答え」の具体的な内容を必ず入れる。それ以外なら助言しない。「種類」があいまいなら、助言はせずに何のことかをかわいく聞きかえす。メモの言葉づかいはまねせず、メモがあることも言わない。飼い主が使うせりふの例を出すときは、飼い主の言葉(「私」)で書く。` : ''}${real ? HONEST : ''}${care ? CARE : ''}`;
   }
+  /** 自分の呼び方と語尾の乱れを直す。「」や『』の中は、飼い主が使うせりふの例なので、猫の語尾だけを外す。 */
+  const own = (who, text, care) => text.replace(/「[^」]*」|『[^』]*』|[^「『]+|[「『]/g, m => {
+    if (/^[「『]./.test(m)) return who === 'latte' ? m.replace(/だにゃ(?=[。！？!?…」』])/g, 'だよ').replace(/にゃ(?=[。！？!?…」』])/g, '') : m;
+    if (who !== 'mocha') return m;
+    return m.replace(/(?:わたし|私)(?=たち|なんて|だ|[はのがもをにと、。…！？!?\s]|$)/g, 'あたし').replace(/きみ(?=[はのがもをにと、])/g, 'あなた')
+      .replace(care ? /のなの(?=[。！？!?…\s]|$)/g : /の(?:なの|ね)(?=[。！？!?…\s]|$)/g, 'の');
+  });
   /** 会話を LLM の形にする。続けて話した猫のセリフは1つにまとめる。 */
   function messages(turns) {
     const out = [];
     for (const t of turns) {
-      const role = t.who === 'you' ? 'user' : 'assistant', text = role === 'user' ? t.text : `${NAME[t.who]}: ${t.text}`, last = out[out.length - 1];
+      const role = t.who === 'you' ? 'user' : 'assistant', text = role === 'user' ? t.text : `${NAME[t.who]}: ${own(t.who, t.text)}`, last = out[out.length - 1];
       if (last && last.role === role) last.content += '\n' + text; else if (last || role === 'user') out.push({ role, content: text });
     }
     return out;
@@ -1558,7 +1599,7 @@ ${memo || '(まだ何もない)'}${care ? CARE : ''}`;
   const memoText = (memo, turns) => `# 前のおぼえ書き\n${memo || '(なし)'}\n\n# そのあとの会話\n${turns.map(t => `${t.who === 'you' ? '飼い主' : NAME[t.who]}: ${t.text}`).join('\n')}`;
 
   /** 返事を [{ who, text }] に分ける。名前のない行は、前のセリフの続きか、話し相手のセリフとして扱う。 */
-  function parse(text, to) {
+  function parse(text, to, care) {
     const out = [], only = to === 'latte' || to === 'mocha' ? to : null;
     for (const raw of String(text || '').replace(/<think>[\s\S]*?<\/think>/g, '').split('\n')) {
       const line = raw.replace(/[*_#`]/g, '').replace(/^[\s・\-]+/, '').trim();
@@ -1569,13 +1610,13 @@ ${memo || '(まだ何もない)'}${care ? CARE : ''}`;
       else if (last) last.text += (last.text ? '\n' : '') + words;
       else out.push({ who: only || 'latte', text: words });
     }
-    return clean(only ? out.filter(t => t.who === only) : out).slice(0, 6);
+    return clean((only ? out.filter(t => t.who === only) : out).map(t => ({ who: t.who, text: own(t.who, t.text, care) }))).slice(0, 6);
   }
 
   /** つらい話への返事から、気持ちをはねつける決まり文句を取りのぞく。 */
   const gentle = replies => clean(replies.map(t => ({ who: t.who, text: t.text.replace(/そんな(こと|ふうに)[^。！？!?…\n]*(言わ|いわ|思わ|おもわ|考え)ないで[^。！？!?…\n]*[。！？!?…]*/g, '') })));
 
-  const Talk = { SERVER, TEXT, MEMO, SEND, FOLD, TO, NAME, cut, clean, attach, pack, keep, old, fold, facts, HELP, hard, gentle, prompt, messages, memoPrompt, memoText, parse };
+  const Talk = { SERVER, TEXT, MEMO, SEND, FOLD, TO, NAME, cut, clean, attach, pack, keep, old, fold, facts, HELP, hard, asksReal, gentle, thinkPrompt, prompt, messages, memoPrompt, memoText, parse };
   if (typeof module !== 'undefined' && module.exports) module.exports = Talk;
   else root.Talk = Talk;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -2385,8 +2426,8 @@ ${memo || '(まだ何もない)'}${care ? CARE : ''}`;
   const MARK = { mouse: MOUSE, cushion: CUSHION, rug: '<svg viewBox="0 0 100 60"><ellipse cx="50" cy="30" rx="46" ry="22" fill="#e3a9b2"/><ellipse cx="50" cy="30" rx="38" ry="16" fill="#efc6cb" stroke="#fffaf0" stroke-width="3"/><circle cx="36" cy="28" r="5" fill="#d9808f"/><circle cx="62" cy="33" r="5" fill="#fff3f3"/></svg>' };
   const cut = (id, box) => `<svg viewBox="${box}">${$('#i-' + id).innerHTML.replace(/ id="bird" display="none"/, '')}</svg>`;
   MARK.bird = cut('bird', '20 118 110 106'); MARK.curtain = cut('curtain', '-60 -40 420 300'); MARK.trophy = cut('trophy', '-10 -16 80 96'); MARK.bell = cut('bell', '-6 -6 74 84');
-  const CHEER = { yes: [['latte', 'すごい！ ぼくの こと、よく しってる！'], ['latte', 'せいかい！ なでて いいよ！'], ['mocha', 'やるじゃない。ごはん ふえる？'], ['mocha', 'せいかい。チュール かくほ。']],
-    no: [['latte', 'だいじょうぶ。つぎ がんばろ！'], ['mocha', 'ふぅん… もっと べんきょうして。']] };
+  const CHEER = { yes: [['latte', 'すごいにゃ！ ぼくの こと、よく しってるにゃ！'], ['latte', 'せいかいだにゃ！ なでて いいにゃ！'], ['mocha', 'すごいの。ごはん ふえるの？'], ['mocha', 'せいかいなの。チュール かくほなの。']],
+    no: [['latte', 'だいじょうぶにゃ。つぎ がんばるにゃ！'], ['mocha', 'んー… もっと べんきょうなの。']] };
   let asked = null; // 答えたあとの結果。つぎへ進むと消える
   function drawQuiz() {
     const t = state.quiz.today, playing = asked || Quiz.isOpen(state), total = state.quiz.total;
@@ -2413,7 +2454,7 @@ ${memo || '(まだ何もない)'}${care ? CARE : ''}`;
     why.querySelector('b').textContent = asked ? (asked.ok ? 'せいかい！' : 'ざんねん！') : ''; why.classList.toggle('miss', !!asked && !asked.ok);
     why.querySelector('p').textContent = asked ? q.why : '';
     why.querySelectorAll('.voice').forEach(v => v.remove());
-    for (const [who, line] of asked ? [asked.voice] : at === 0 ? [['latte', 'ぼくの クイズも でるよ！'], ['mocha', 'ぜんもん せいかいなら カンヅメも つくわよ。わたしは チュールが いい。']] : [['latte', 'どれかな、どれかな？'], ['mocha', 'これは かんたんね。']]) {
+    for (const [who, line] of asked ? [asked.voice] : at === 0 ? [['latte', 'ぼくの クイズも でるにゃ！'], ['mocha', 'ぜんもん せいかいなら カンヅメも つくの。あたしは チュールが いいの。']] : [['latte', 'どれにゃ、どれにゃ？'], ['mocha', 'これは かんたんなの。']]) {
       const v = el('div', 'voice', why), face = el('img', '', v); face.src = src(who + '-face'); face.alt = CATS[who].name; el('div', '', v).textContent = `「${line}」`;
     }
     if (asked) { next.textContent = asked.done ? 'けっかを見る' : 'つぎへ'; next.focus(); } else $('#quiz-q').focus();
@@ -2664,7 +2705,7 @@ ${memo || '(まだ何もない)'}${care ? CARE : ''}`;
       if (k === id) {
         const r = Sim.pet(state, k, dt * 1.5, TRAITS, tool === 'brush');
         if (r === 'purr') { v.purring = 0.5; if ((v.heart -= dt) <= 0) { v.heart = 0.5; puff(k, '♥'); } }
-        else if (r === 'soothe' && (v.heart -= dt) <= 0) { v.heart = 1.2; bubble(k, '…だいじょうぶ？'); }
+        else if (r === 'soothe' && (v.heart -= dt) <= 0) { v.heart = 1.2; bubble(k, k === 'latte' ? '…だいじょうぶにゃ？' : '…だいじょうぶなの？'); }
       }
       v.purring = Math.max(0, (v.purring || 0) - dt);
       any = any || v.purring > 0;

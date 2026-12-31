@@ -79,7 +79,7 @@
     const o = s.cats[other(c === s.cats.latte ? 'latte' : 'mocha')];
     // 爪とぎの前に居座っている相手には、どいてもらう
     if (Math.abs(o.x - POST.x) < 0.17 && ['idle', 'relax'].includes(o.act)) {
-      emit(s, 'say', c === s.cats.latte ? 'latte' : 'mocha', { text: 'どいて どいて！' });
+      emit(s, 'say', c === s.cats.latte ? 'latte' : 'mocha', { text: c === s.cats.latte ? 'どいてにゃ！' : 'どいてほしいの！' });
       walk(o, 0.4, 0.8, 'relax', 10);
     }
     walk(c, POST.x - span(s, 0.2, POST.y), POST.y, 'scratch', 7, true);
@@ -142,7 +142,7 @@
     const wants = P[oid].food > 0.01 && (traits[id].gourmet ? P[oid].kind === 'churu' : P[oid].kind === 'dry' && o.act !== 'eat');
     const target = mine ? id : wants ? oid : null;
     if (!target) return false;
-    if (!mine && !traits[id].gourmet) emit(s, 'say', id, { text: 'いらないなら ぼくが たべるね' });
+    if (!mine && !traits[id].gourmet) emit(s, 'say', id, { text: 'いらないなら ぼくが たべるにゃ' });
     else if (!mine) emit(s, 'steal', id, { text: ['そっちも おいしそう', 'じー…', 'ひとくちだけ'][Math.floor(P[oid].food) % 3] });
     goEat(s, id, P[target], mine);
     c.dish = target;
@@ -173,7 +173,7 @@
           return walk(c, CUSHION.x, CUSHION.y, 'relax', (14 + rng() * 14) * long);
         return begin(c, 'relax', (12 + rng() * 12) * long);
       case 'belly': note(s, id, 'belly'); return begin(c, 'belly', 9 + rng() * 6);
-      case 'grumpy': emit(s, 'say', id, { text: c.food < 12 ? 'おなかすいた…' : 'むすっ' });
+      case 'grumpy': emit(s, 'say', id, { text: c.food < 12 ? (id === 'latte' ? 'おなかすいたにゃ…' : 'おなか ぺこぺこなの…') : 'むすっ' });
         return begin(c, 'grumpy', 8);
       case 'box': return walk(c, BOX.x, BOX.y, 'box', 10 + rng() * 8);
       case 'eat': return goEat(s, id, s.bowl, true);
@@ -197,13 +197,13 @@
       if (!d || d.food <= 0.01) return begin(c, 'idle', eating(s) ? 0.6 : 3);
       c.dir = d.x > c.x ? 1 : -1;
       if (traits[id].gourmet && d.kind === 'can') { // 缶詰は食べない
-        emit(s, 'nocan', id, { text: 'カンヅメは… いらない' });
+        emit(s, 'nocan', id, { text: 'カンヅメは… いらないの' });
         return begin(c, 'sniff', 2);
       }
       if (traits[id].gourmet && d.kind === 'dry' && !c.gaveUp && c.food >= 15) { // いつものカリカリ。まずはねばってみる
         c.hold = c.holdMax = 8 + 14 * s.picky;
         note(s, id, 'refuse');
-        emit(s, 'refuse', id, { text: 'くんくん… チュールは？' });
+        emit(s, 'refuse', id, { text: 'くんくん… チュールは どこなの？' });
         return begin(c, 'sniff', 2);
       }
     }
@@ -215,7 +215,7 @@
       c.dir = o.x > c.x ? 1 : -1;
       if (g.then === 'play') {
         begin(o, 'play', g.thenLeft); o.dir = -c.dir;
-        emit(s, 'say', id, { text: 'あそぼ！' });
+        emit(s, 'say', id, { text: id === 'latte' ? 'あそぼうにゃ！' : 'あそぶの！' });
       } else { note(s, id, 'punch'); emit(s, 'punch', id); yieldTo(s, id, 'ペシッ！', '…もう'); }
     }
     if (g.then === 'sleep' && o.act === 'sleep' && Math.abs(c.x - o.x) < 0.32) {
@@ -245,7 +245,7 @@
         if (traits[id].timid > 0.5) {
           walk(c, BOX.x, BOX.y, 'hide', 6 + rng() * 5, true); // 箱へ駆け込む
           const oid = other(id), o = s.cats[oid];
-          if (inBox(o)) { leaveBox(o); emit(s, 'say', oid, { text: 'わたしの巣なのに…' }); }
+          if (inBox(o)) { leaveBox(o); emit(s, 'say', oid, { text: 'あたしの巣なの…' }); }
         }
         else begin(c, 'idle', 3);
         add(c, 'mood', -3);
@@ -329,7 +329,7 @@
         c.x += clamp(at - c.x, -dt * 0.12, dt * 0.12);
         // 強い猫は、弱い猫が自分の皿に来てもしばらくすると追い払う(食いしん坊はすぐ戻ってくる)
         if (shared && c.dish !== oid && t.dominant > traits[oid].dominant && o.left < 11) {
-          yieldTo(s, id, 'ぼくの！', 'わたしのごはん…！');
+          yieldTo(s, id, 'ぼくのにゃ！', 'あたしのごはんなの…！');
           o.dish = null;
         }
         // 自分の皿があるときは、食いしん坊は早食い、そうでない猫はゆっくり味わう
@@ -362,7 +362,7 @@
         if (asleep) begin(c, 'yawn', 2.2); // 起きたらあくび
         else if (c.act === 'wait') { // 棚の前で待ったのに、何も出てこなかった
           c.fooled++;
-          emit(s, 'say', id, { text: t.foodie > 0.5 ? '…うそつき' : 'なーんだ' });
+          emit(s, 'say', id, { text: t.foodie > 0.5 ? '…うそつきなの' : 'ないにゃ…' });
           begin(c, 'idle', 2);
         }
         else decide(s, id, traits, rng);
@@ -381,14 +381,14 @@
       const c = s.cats[id];
       if (!['idle', 'relax', 'belly'].includes(c.act) || c.hold > 0 || c.stress || rng() > 0.35 + 0.65 * traits[id].active) continue;
       walk(c, id === 'latte' ? 0.56 : 0.73, 0.05, 'watch', 14, id === 'latte');
-      emit(s, 'say', id, { text: id === 'latte' ? 'とりさん！' : '…とり？' });
+      emit(s, 'say', id, { text: id === 'latte' ? 'とりさんだにゃ！' : '…とりなの？' });
     }
   }
 
   /** 目の前にカリカリがあるのに、ねばって要求している。あげずにいると、そのうちあきらめる。 */
   function holdOut(s, id, dt) {
     const c = s.cats[id], o = s.cats[other(id)], d = s.meal && s.meal.plates ? s.meal.plates[id] : s.bowl;
-    if (!d || d.food <= 0.01) { c.hold = 0; emit(s, 'say', id, { text: 'あっ… なくなってる' }); return; }
+    if (!d || d.food <= 0.01) { c.hold = 0; emit(s, 'say', id, { text: id === 'latte' ? 'あっ… ないにゃ' : 'あっ… ないの' }); return; }
     if (d.kind !== 'dry') { c.hold = 0; return; }
     if (o.act === 'eat' && dishOf(s, o) === d && s.meal) c.hold = Math.min(c.hold, 2); // 自分の分を食べられそうになると折れる
     if ((c.hold -= dt) > 0) return;
@@ -396,7 +396,7 @@
     s.picky = clamp(s.picky - 0.15, 0, 1);
     add(c, 'mood', -6);
     note(s, id, 'gaveUp');
-    emit(s, 'giveup', id, { text: '…しかたない' });
+    emit(s, 'giveup', id, { text: '…しかたないの' });
     if (inBox(c) || c.act === 'grumpy') return;
     c.dish = s.meal ? id : null;
     goEat(s, id, d, false);
@@ -413,11 +413,11 @@
         c.dish = null;
         add(c, 'mood', -4); upset(s, id, traits); note(s, id, 'vac');
         const oid = other(id);
-        if (inBox(s.cats[oid])) { leaveBox(s.cats[oid]); emit(s, 'say', oid, { text: 'わたしの巣なのに…' }); }
+        if (inBox(s.cats[oid])) { leaveBox(s.cats[oid]); emit(s, 'say', oid, { text: 'あたしの巣なの…' }); }
         emit(s, 'vacflee', id, { text: 'ぎゃー！！' });
       } else if (Math.abs(vac.x - c.x) * s.aspect < 0.16 && (c.numb = (c.numb || 0) - dt) <= 0) {
         c.numb = 5;
-        emit(s, 'say', id, { text: ['どかないよ', 'うるさいなあ', 'ここが いいの'][Math.floor(rng() * 3)] });
+        emit(s, 'say', id, { text: ['どかないの', 'うるさいの', 'ここが いいの'][Math.floor(rng() * 3)] });
       }
     }
     const n = s.fur.length;
@@ -470,7 +470,7 @@
     s.picky = clamp(s.picky + 0.2, 0, 1);
     note(s, 'mocha', 'topped');
     c.hold = 0;
-    emit(s, 'say', 'mocha', { text: 'これこれ！' });
+    emit(s, 'say', 'mocha', { text: 'これなの！' });
     if (s.meal) {
       for (const id of IDS) if (s.meal.plates[id].kind === 'dry') s.meal.plates[id].kind = 'churu';
       toPlate(s, 'mocha', traits);
@@ -486,10 +486,10 @@
       const c = s.cats[id], t = traits[id];
       if (c.act === 'hide' || fleeing(c) || (c.act === 'eat' && c.dish !== other(id)) || c.act === 'grumpy') continue;
       if (c.act === 'sleep' && c.energy < 30 && t.foodie < 0.5) continue;
-      if (c.fooled >= 3) { emit(s, 'say', id, { text: 'もう だまされない' }); continue; }
+      if (c.fooled >= 3) { emit(s, 'say', id, { text: id === 'latte' ? 'もう だまされないにゃ' : 'もう だまされないの' }); continue; }
       note(s, id, 'shelf');
       c.dish = null;
-      emit(s, 'say', id, { text: t.foodie > 0.5 ? 'ごはん！？' : 'なになに？' });
+      emit(s, 'say', id, { text: t.foodie > 0.5 ? 'ごはんなの！？' : 'なんだにゃ？' });
       walk(c, id === 'mocha' ? 0.17 : 0.17 + span(s, 0.26, 0.3), id === 'mocha' ? 0.35 : 0.2, 'wait', 5, true);
     }
     return true;
@@ -532,7 +532,7 @@
       upset(s, id, traits);
       note(s, id, 'angry');
       add(c, 'mood', -8);
-      emit(s, 'say', id, { text: c.whim < 0 ? '今そういう気分じゃない' : 'もういい！' });
+      emit(s, 'say', id, { text: (c.whim < 0 ? '今そういう気分じゃない' : 'もういい') + (id === 'latte' ? 'にゃ！' : 'の！') });
       begin(c, 'grumpy', 7);
       return 'angry';
     }
@@ -563,10 +563,10 @@
     add(c, 'food', 4); add(c, 'mood', 5 / c.treats * (1 + t.foodie)); add(c, 'bond', gain);
     if (inBox(c)) leaveBox(c);
     if (['grumpy', 'sleep', 'demand', 'sniff'].includes(c.act)) begin(c, 'idle', 3);
-    emit(s, 'say', id, { text: t.foodie > 0.5 ? 'もっと！' : gain > 1 ? 'おいしい！' : 'もぐもぐ' });
+    emit(s, 'say', id, { text: t.foodie > 0.5 ? 'もっとなの！' : gain > 1 ? 'おいしいにゃ！' : 'もぐもぐ' });
     // 自分だけもらえないと、食いしん坊は駆け寄って要求する
     if (traits[oid].foodie > 0.5 && !eating(s) && !busy(o) && o.treats < 1) {
-      emit(s, 'say', oid, { text: 'わたしのは！？' });
+      emit(s, 'say', oid, { text: 'あたしのは どこなの！？' });
       walk(o, c.x + (o.x > c.x ? 0.17 : -0.17), c.y, 'demand', 10, true);
       o.goal.run = true;
     }

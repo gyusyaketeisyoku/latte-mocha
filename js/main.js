@@ -449,8 +449,8 @@
   const MARK = { mouse: MOUSE, cushion: CUSHION, rug: '<svg viewBox="0 0 100 60"><ellipse cx="50" cy="30" rx="46" ry="22" fill="#e3a9b2"/><ellipse cx="50" cy="30" rx="38" ry="16" fill="#efc6cb" stroke="#fffaf0" stroke-width="3"/><circle cx="36" cy="28" r="5" fill="#d9808f"/><circle cx="62" cy="33" r="5" fill="#fff3f3"/></svg>' };
   const cut = (id, box) => `<svg viewBox="${box}">${$('#i-' + id).innerHTML.replace(/ id="bird" display="none"/, '')}</svg>`;
   MARK.bird = cut('bird', '20 118 110 106'); MARK.curtain = cut('curtain', '-60 -40 420 300'); MARK.trophy = cut('trophy', '-10 -16 80 96'); MARK.bell = cut('bell', '-6 -6 74 84');
-  const CHEER = { yes: [['latte', 'すごい！ ぼくの こと、よく しってる！'], ['latte', 'せいかい！ なでて いいよ！'], ['mocha', 'やるじゃない。ごはん ふえる？'], ['mocha', 'せいかい。チュール かくほ。']],
-    no: [['latte', 'だいじょうぶ。つぎ がんばろ！'], ['mocha', 'ふぅん… もっと べんきょうして。']] };
+  const CHEER = { yes: [['latte', 'すごいにゃ！ ぼくの こと、よく しってるにゃ！'], ['latte', 'せいかいだにゃ！ なでて いいにゃ！'], ['mocha', 'すごいの。ごはん ふえるの？'], ['mocha', 'せいかいなの。チュール かくほなの。']],
+    no: [['latte', 'だいじょうぶにゃ。つぎ がんばるにゃ！'], ['mocha', 'んー… もっと べんきょうなの。']] };
   let asked = null; // 答えたあとの結果。つぎへ進むと消える
   function drawQuiz() {
     const t = state.quiz.today, playing = asked || Quiz.isOpen(state), total = state.quiz.total;
@@ -477,7 +477,7 @@
     why.querySelector('b').textContent = asked ? (asked.ok ? 'せいかい！' : 'ざんねん！') : ''; why.classList.toggle('miss', !!asked && !asked.ok);
     why.querySelector('p').textContent = asked ? q.why : '';
     why.querySelectorAll('.voice').forEach(v => v.remove());
-    for (const [who, line] of asked ? [asked.voice] : at === 0 ? [['latte', 'ぼくの クイズも でるよ！'], ['mocha', 'ぜんもん せいかいなら カンヅメも つくわよ。わたしは チュールが いい。']] : [['latte', 'どれかな、どれかな？'], ['mocha', 'これは かんたんね。']]) {
+    for (const [who, line] of asked ? [asked.voice] : at === 0 ? [['latte', 'ぼくの クイズも でるにゃ！'], ['mocha', 'ぜんもん せいかいなら カンヅメも つくの。あたしは チュールが いいの。']] : [['latte', 'どれにゃ、どれにゃ？'], ['mocha', 'これは かんたんなの。']]) {
       const v = el('div', 'voice', why), face = el('img', '', v); face.src = src(who + '-face'); face.alt = CATS[who].name; el('div', '', v).textContent = `「${line}」`;
     }
     if (asked) { next.textContent = asked.done ? 'けっかを見る' : 'つぎへ'; next.focus(); } else $('#quiz-q').focus();
@@ -728,7 +728,7 @@
       if (k === id) {
         const r = Sim.pet(state, k, dt * 1.5, TRAITS, tool === 'brush');
         if (r === 'purr') { v.purring = 0.5; if ((v.heart -= dt) <= 0) { v.heart = 0.5; puff(k, '♥'); } }
-        else if (r === 'soothe' && (v.heart -= dt) <= 0) { v.heart = 1.2; bubble(k, '…だいじょうぶ？'); }
+        else if (r === 'soothe' && (v.heart -= dt) <= 0) { v.heart = 1.2; bubble(k, k === 'latte' ? '…だいじょうぶにゃ？' : '…だいじょうぶなの？'); }
       }
       v.purring = Math.max(0, (v.purring || 0) - dt);
       any = any || v.purring > 0;
